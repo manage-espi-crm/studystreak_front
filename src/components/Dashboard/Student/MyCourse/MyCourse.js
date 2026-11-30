@@ -2,12 +2,11 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import moment from "moment";
-import { SquareArrowOutUpRight } from "lucide-react";
 import Loading from "../../../UI/Loading";
 import DSSidebar from "../DSSideBar/DSSideBar";
 import BuyCourse from "../BuyCourse/BuyCourse";
 import ajaxCall from "../../../../helpers/ajaxCall";
-import { openLoaderTab } from "../../../../helpers/tcy";
+import { closeTcyLoader, showTcyLoader } from "../../../../helpers/tcy";
 
 const MyCourse = () => {
   const navigate = useNavigate();
@@ -99,10 +98,9 @@ const MyCourse = () => {
     fetchExpiryDates();
   }, [fetchExpiryDates]);
 
-  // Opens the student's TCY dashboard (TCY auto-login link) in a new tab
+  // Opens the student's TCY dashboard (TCY auto-login link) in the same tab
   const openTcyCourse = async (courseId) => {
-    // Tab opened before the API call, so the browser does not block it as a popup
-    const tcyTab = openLoaderTab();
+    showTcyLoader();
     const response = await ajaxCall(
       `/tcyloginview/${courseId}/`,
       {
@@ -119,17 +117,11 @@ const MyCourse = () => {
     );
 
     if (response.status === 200 && response.data?.link) {
-      if (tcyTab) {
-        // TCY page gets no access to this tab
-        tcyTab.opener = null;
-        tcyTab.location.href = response.data.link;
-      } else {
-        // New tab blocked: TCY opens in this tab
-        window.location.href = response.data.link;
-      }
+      // Same tab; this page stays in browser history, so Back returns to it.
+      window.location.assign(response.data.link);
       return;
     }
-    tcyTab?.close();
+    closeTcyLoader();
     // Network / 401 / 403 errors: message already shown by ajaxCall
     if (!response.isNetwork && ![401, 403].includes(response.status)) {
       toast.error(response.data?.detail || "Please try again later.");
@@ -252,11 +244,6 @@ const MyCourse = () => {
                                       style={myCourseButtonStyle}
                                     >
                                       Practice Exam
-                                      {/* Opens in a new tab */}
-                                      <SquareArrowOutUpRight
-                                        size={14}
-                                        style={{ display: "inline-block", marginLeft: 6, verticalAlign: "middle" }}
-                                      />
                                     </button>
                                   )}
                                   <div className="d-flex flex-wrap gap-2">

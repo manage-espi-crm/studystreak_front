@@ -14,7 +14,6 @@ import {
   Pencil,
   Scroll,
   Settings,
-  SquareArrowOutUpRight,
   UserPen,
   WalletCards,
   BookMarked,
@@ -484,13 +483,6 @@ const DSSidebar = () => {
                     style={item.onClick ? { whiteSpace: "nowrap" } : undefined}
                   >
                     {item.name}
-                    {/* Opens in a new tab */}
-                    {item.onClick && (
-                      <SquareArrowOutUpRight
-                        size={14}
-                        style={{ display: "inline-block", marginLeft: 6, verticalAlign: "middle" }}
-                      />
-                    )}
                   </div>
                   {getLabel(
                     item.name,

@@ -20,7 +20,7 @@ const Report = () => {
           { name: "Full Length Test" },
           // Practice Exam tab disabled for a student without an IELTS TCY course
           ...(category === "IELTS"
-            ? [{ name: "Practice Exam", disabled: !hasTcyCourse, external: true }]
+            ? [{ name: "Practice Exam", disabled: !hasTcyCourse }]
             : []),
         ];
 

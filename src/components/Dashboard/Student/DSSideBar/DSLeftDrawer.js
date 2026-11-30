@@ -28,7 +28,6 @@ import {
   Pencil,
   Scroll,
   Settings,
-  SquareArrowOutUpRight,
   UserPen,
   WalletCards,
   BookMarked,
@@ -613,13 +612,6 @@ const DSLeftDrawer = () => {
                           primary={
                             <span style={{ whiteSpace: "nowrap" }}>
                               {item.name}
-                              {/* Opens in a new tab */}
-                              {item.onClick && (
-                                <SquareArrowOutUpRight
-                                  size={14}
-                                  style={{ display: "inline-block", marginLeft: 6, verticalAlign: "middle" }}
-                                />
-                              )}
                             </span>
                           }
                         />

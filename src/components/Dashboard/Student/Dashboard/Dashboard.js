@@ -20,7 +20,6 @@ import {
   NotepadTextDashed,
   Pencil,
   Presentation,
-  SquareArrowOutUpRight,
   HeartHandshake,
   BookMarked,
   ClipboardList,
@@ -606,17 +605,6 @@ const Dashboard = () => {
                                   className="gridarea__wraper text-center card-background"
                                   style={{ position: "relative" }}
                                 >
-                                  {onClick && (
-                                    <SquareArrowOutUpRight
-                                      size={16}
-                                      style={{
-                                        position: "absolute",
-                                        top: 10,
-                                        right: 10,
-                                        opacity: disabled ? 0.5 : 1,
-                                      }}
-                                    />
-                                  )}
                                   <div
                                     className="gridarea__content p-3 m-2"
                                     style={{
