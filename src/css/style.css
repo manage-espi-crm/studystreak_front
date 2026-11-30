@@ -16501,6 +16501,10 @@ div.gridarea__wraper {
   z-index: 10000;
 }
 
+.toast-container .Toastify__toast {
+  pointer-events: auto;
+}
+
 .icofont-calendar {
   color: #01579b;
 }

@@ -272,8 +272,13 @@ const Dashboard = () => {
           },
         ];
 
+  const categoryPackageIds = studentCourses
+    .filter((c) => c.course_category === category)
+    .map((c) => c.package_id);
   const studentBatch = (Array.isArray(batchData) ? batchData : []).filter(
-    (item) => batchIds?.includes(item?.id)
+    (item) =>
+      batchIds?.includes(item?.id) &&
+      categoryPackageIds.includes(item?.add_package?.id)
   );
 
   const handleCourse = (course) => {
@@ -461,23 +466,24 @@ const Dashboard = () => {
                         <div className="course__details__heading">
                           <h3>Welcome, {userData?.username}</h3>
                         </div>
-                        {/* Batch line hidden for PTE; old condition: (category === "IELTS" || category === "PTE") */}
-                        {category === "IELTS" &&
-                          studentBatch?.length > 0 && (
-                            <h5>
-                              Batch :{" "}
-                              {studentBatch?.map((batch) => (
+                        {studentBatch?.some((batch) => batch?.batch_name) && (
+                          <h5>
+                            Batch :{" "}
+                            {studentBatch
+                              .filter((batch) => batch?.batch_name)
+                              .map((batch) => (
                                 <span key={batch.id}>
-                                  {batch.batch_name} :{" "}
-                                  {moment(
-                                    batch.batch_start_timing,
-                                    "HH:mm:ss"
-                                  ).format("hh:mm A")}{" "}
+                                  {batch.batch_name}
+                                  {batch.batch_start_timing &&
+                                    ` : ${moment(
+                                      batch.batch_start_timing,
+                                      "HH:mm:ss"
+                                    ).format("hh:mm A")}`}{" "}
                                   |*|{" "}
                                 </span>
                               ))}
-                            </h5>
-                          )}
+                          </h5>
+                        )}
                         {(category === "IELTS" || category === "GENERAL") && (
                           <div className="online__course__wrap mt-0">
                             <div className="row instructor__slider__active row__custom__class">

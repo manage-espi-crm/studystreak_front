@@ -17,11 +17,26 @@ const COURSE_DELIVERY_TAGS = {
   },
 };
 
+const DELIVERY_TABS = [
+  { key: "", label: "All" },
+  { key: "SELF-STUDY", label: COURSE_DELIVERY_TAGS["SELF-STUDY"].label },
+  { key: "TAUGHT", label: COURSE_DELIVERY_TAGS.TAUGHT.label },
+];
+
 const CourseList = ({ selectedCategory = "", searchTerm = "" }) => {
   const location = useLocation();
   const category = selectedCategory || location.state?.category || "";
   const [courseList, setCouresList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [deliveryTab, setDeliveryTab] = useState("");
+
+  const filteredCourses = deliveryTab
+    ? courseList.filter(({ course_delivery }) => course_delivery === deliveryTab)
+    : courseList;
+
+  useEffect(() => {
+    setDeliveryTab("");
+  }, [category]);
 
   useEffect(() => {
     setIsLoading(true);
@@ -90,9 +105,27 @@ const CourseList = ({ selectedCategory = "", searchTerm = "" }) => {
           </div>
         </div>
 
-        {courseList && courseList.length > 0 ? (
+        {/* Course delivery filter: All / Self-Study / Taught */}
+        <div className="flex gap-6 border-b border-neutral-400 mb-6">
+          {DELIVERY_TABS.map(({ key, label }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setDeliveryTab(key)}
+              className={`pb-2 -mb-px border-b-[4px] text-base transition-colors duration-200 ${
+                deliveryTab === key
+                  ? "text-primary-600 border-primary-600 font-bold"
+                  : "text-neutral-800 border-transparent font-semibold hover:text-primary-600"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {filteredCourses.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {courseList.map((course, index) => {
+            {filteredCourses.map((course, index) => {
               const deliveryTag = COURSE_DELIVERY_TAGS[course.course_delivery];
 
               return (
