@@ -1,0 +1,30 @@
+/* Bar chart (ProgressBarChart.js): full-width bar with rounded ends, light background behind
+   the parts */
+.nd-bar-chart {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  border-radius: 999px;
+  background: var(--nd-purple-light, #e4e1f4);
+}
+
+/* Canvas clipped to the rounded ends (hover text stays outside, not clipped) */
+.nd-bar-chart canvas {
+  border-radius: 999px;
+}
+
+/* Hover text of a bar part, shown above the bar */
+.nd-bar-chart-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translate(-50%, -4px);
+  z-index: 2;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--nd-text, #2b2840);
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}

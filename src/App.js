@@ -46,6 +46,7 @@ import TutorNavBarRoute from "./layout/TutorNavBarRoute";
 //-----------------------> Student <----------------------------------------------
 
 import Dashboard from "./components/Dashboard/Student/Dashboard/Dashboard";
+import NewDashboard from "./components/Dashboard/Student/NewDashboard/NewDashboard";
 import PTEDashboard from "./components/Dashboard/Student/PTE/Dashboard/PTEDashboard";
 import SProfile from "./components/Dashboard/Student/Profile/Profile";
 import MyCourse from "./components/Dashboard/Student/MyCourse/MyCourse";
@@ -293,6 +294,10 @@ const App = () => {
             <Route
               path="/studentDashboard"
               Component={withBootstrap(Dashboard)}
+            />
+            <Route
+              path="/studentDashboardNew"
+              Component={withBootstrap(NewDashboard)}
             />
             <Route path="/progress" Component={withBootstrap(Progress)} />
             <Route path="/studentProfile" Component={withBootstrap(SProfile)} />

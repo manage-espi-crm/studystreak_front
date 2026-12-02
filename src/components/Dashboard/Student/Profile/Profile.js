@@ -1,24 +1,31 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+import moment from "moment";
 import Loading from "../../../UI/Loading";
 import CheckIcon from "../../../UI/CheckIcon";
 import CancelIcon from "../../../UI/CancelIcon";
 import DSSidebar from "../DSSideBar/DSSideBar";
 import ajaxCall from "../../../../helpers/ajaxCall";
-import SmallModal from "../../../UI/Modal";
+import ExpectedScorePopup, { scoreCourseList } from "./ExpectedScorePopup";
 
 const Profile = () => {
   const navigate = useNavigate();
-  const category = JSON.parse(localStorage.getItem("course"))?.course_category;
-
-  const [score, setScore] = useState({});
   const [course, setCourse] = useState([]);
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [profileData, setProfileData] = useState({});
-  const [selectedCourse, setSelectedCourse] = useState("");
-  const [expectedScore, setExpectedScore] = useState("");
+  const [popupCourse, setPopupCourse] = useState(null);
+
+  // Courses with a score are listed; first-time "Set Score" opens a course without one
+  const scoredCourses = course.filter((item) => Number(item.expected_score) > 0);
+  const unscoredCourses = course.filter(
+    (item) => !(Number(item.expected_score) > 0)
+  );
+
+  const openScorePopup = (item) => {
+    setPopupCourse(item);
+    setOpen(true);
+  };
 
   const updateProfile = () => {
     navigate("/studentSettings", { state: { profileData } });
@@ -70,71 +77,19 @@ const Profile = () => {
         8000
       );
       if (response.status === 200) {
-        // Expected score is stored per package; skip the extra rows the API
-        // returns for a package's additional courses.
-        setCourse(
-          response?.data.filter(
-            (item, index, self) =>
-              self.findIndex((c) => c.package_id === item.package_id) === index
-          )
-        );
-        setScore(
-          response?.data.find((item) => item.course_category === category)
-        );
+        // All active courses, one per package
+        setCourse(scoreCourseList(response?.data));
       }
     } catch (error) {
       console.log("error:", error);
     } finally {
       setIsLoading(false);
     }
-  }, [category]);
+  }, []);
 
   useEffect(() => {
     fetchCourses();
-  }, [category, fetchCourses]);
-
-  const addExpectedScore = async (e) => {
-    e.preventDefault();
-
-    if (!selectedCourse || !expectedScore) {
-      toast.error("Please select a course and enter the expected score.");
-      return;
-    }
-
-    const data = {
-      expected_score: expectedScore,
-    };
-
-    try {
-      const response = await ajaxCall(
-        `/update-expected-course/${selectedCourse}/`,
-        {
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${
-              JSON.parse(localStorage.getItem("loginInfo"))?.accessToken
-            }`,
-          },
-          method: "PATCH",
-          body: JSON.stringify(data),
-        },
-        8000
-      );
-
-      if (response.status === 200) {
-        toast.success("Score Updated Successfully");
-        await fetchCourses();
-        setOpen(false);
-      } else if ([400, 404].includes(response.status)) {
-        toast.error("Some Problem Occurred. Please try again.");
-      }
-    } catch (error) {
-      console.log("error", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  }, [fetchCourses]);
 
   return (
     <>
@@ -272,19 +227,38 @@ const Profile = () => {
                             <div className="col-lg-4 col-md-4">
                               <div className="dashboard__form dashboard__form__margin">
                                 Expected Score:
+                                {scoredCourses.length > 0 && (
+                                  <i
+                                    className="icofont-pencil-alt-2 ms-2"
+                                    role="button"
+                                    title="Edit"
+                                    onClick={() => openScorePopup(scoredCourses[0])}
+                                  />
+                                )}
                               </div>
                             </div>
                             <div className="col-lg-8 col-md-8">
                               <div className="dashboard__form dashboard__form__margin">
-                                {score?.expected_score === "0.0" ? (
+                                {scoredCourses.length > 0 ? (
+                                  <span>
+                                    {scoredCourses
+                                      .map(
+                                        (item) =>
+                                          `${item.course_name}: ${item.expected_score} (${
+                                            item.exam_date
+                                              ? `Exam ${moment(item.exam_date).format("D MMM YYYY")}`
+                                              : "Exam not set"
+                                          })`
+                                      )
+                                      .join(", ")}
+                                  </span>
+                                ) : (
                                   <button
                                     className="default__button"
-                                    onClick={() => setOpen(true)}
+                                    onClick={() => openScorePopup(unscoredCourses[0])}
                                   >
                                     Set Score
                                   </button>
-                                ) : (
-                                  score?.expected_score
                                 )}
                               </div>
                             </div>
@@ -485,59 +459,13 @@ const Profile = () => {
           </div>
         </div>
       </div>
-      <SmallModal
-        size="lg"
-        centered
-        title="Add Expected Score"
+      <ExpectedScorePopup
         isOpen={open}
         onClose={() => setOpen(false)}
-      >
-        <div className="row">
-          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
-            <div className="dashboard__select__heading">
-              <span>Course</span>
-            </div>
-            <div className="dashboard__selector">
-              <select
-                className="form-select"
-                aria-label="Default select example"
-                value={selectedCourse}
-                onChange={(e) => setSelectedCourse(e.target.value)}
-              >
-                <option value="" disabled>
-                  Select a course
-                </option>
-                {course.map((item) => (
-                  <option key={item.package_id} value={item.package_id}>
-                    {item.course_name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
-            <div className="dashboard__form__wraper">
-              <div className="dashboard__form__input">
-                <label>Expected Score</label>
-                <input
-                  type="text"
-                  placeholder="Enter Expected Score"
-                  value={expectedScore}
-                  onChange={(e) => setExpectedScore(e.target.value)}
-                />
-              </div>
-            </div>
-          </div>
-          <div className="mt-4 d-flex justify-content-end align-items-center gap-2">
-            <button className="btn btn-success" onClick={addExpectedScore}>
-              Save
-            </button>
-            <button className="btn btn-danger" onClick={() => setOpen(false)}>
-              Cancel
-            </button>
-          </div>
-        </div>
-      </SmallModal>
+        courses={course}
+        initialCourse={popupCourse}
+        onSaved={fetchCourses}
+      />
     </>
   );
 };

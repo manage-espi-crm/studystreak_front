@@ -1,0 +1,575 @@
+/* New student dashboard only (nd- prefix, no effect on other pages) */
+/* Light grey background behind the whole content area */
+.nd-root,
+.nd-root .main_wrapper,
+.nd-root .dashboardarea,
+.nd-root .dashboard {
+  background: #f6f6f9;
+}
+
+/* Grey background fills at least the full screen height, even with little content */
+.body__wrapper.nd-root {
+  min-height: 100vh;
+}
+
+/* Desktop: no page-wide top margin; the space for the fixed top bar is set as
+   padding (top bar height + 28px, measured in NewDashboard.js) so it is filled grey */
+@media (min-width: 992px) {
+  .body__wrapper.nd-root {
+    margin-top: 0;
+  }
+
+  .nd-root .main_wrapper {
+    padding-top: 0;
+  }
+}
+
+.nd-page {
+  --nd-purple: #4f44a6;
+  --nd-purple-light: #e4e1f4;
+  --nd-green: #1f9d55;
+  --nd-red: #d64545;
+  --nd-text: #2b2840;
+  --nd-muted: #6e6a80;
+  --nd-border: #e4e2ec;
+  font-size: 15px;
+  color: var(--nd-text);
+  padding: 0 0 16px;
+}
+
+.nd-card {
+  background: #fff;
+  border: 1px solid var(--nd-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(43, 40, 64, 0.04);
+  padding: 16px 18px;
+  height: 100%;
+}
+
+.nd-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.nd-title {
+  color: var(--nd-purple);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.nd-muted {
+  color: var(--nd-muted);
+  font-size: 14px;
+}
+
+/* Text that does not fit: one line, cut with "..."; full text on hover via hoverTitle */
+.nd-ellipsis {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nd-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Boxes stacked in a column take their own height (not the full column height) */
+.nd-col > .nd-card {
+  height: auto;
+}
+
+/* Last box of each column grows to the column height, so the main area and the right column
+   end on the same line */
+.nd-col > :last-child {
+  flex: 1;
+}
+
+/* Exam dropdown: text kept clear of the arrow; long names cut with "...", full name on hover when cut */
+.nd-select {
+  border: 1px solid var(--nd-border);
+  border-radius: 10px;
+  padding: 9px 30px 9px 12px;
+  background-position: right 10px center;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: var(--nd-text);
+}
+
+.nd-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 4px;
+}
+
+.nd-welcome {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--nd-text);
+  margin: 0;
+}
+
+/* Status pill with a coloured dot */
+.nd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nd-pill::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.nd-pill-active {
+  background: #e3f4ea;
+  color: var(--nd-green);
+}
+
+.nd-pill-expired {
+  background: #fbe5e5;
+  color: var(--nd-red);
+}
+
+.nd-pill-not_enrolled {
+  background: #ececf1;
+  color: var(--nd-muted);
+}
+
+/* Student id, email, phone separated by dots */
+.nd-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--nd-muted);
+  font-size: 14.5px;
+}
+
+.nd-header-meta span:not(:last-child)::after {
+  content: "·";
+  margin: 0 6px;
+}
+
+/* Target, exam date, package, valid till in one line with dividers; wraps on small screens */
+.nd-header-details {
+  display: flex;
+  flex-wrap: nowrap;
+  row-gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--nd-border);
+  color: var(--nd-muted);
+  font-size: 15px;
+}
+
+.nd-header-details > span {
+  flex: none;
+  white-space: nowrap;
+  padding-right: 14px;
+  margin-right: 14px;
+  border-right: 1px solid var(--nd-border);
+}
+
+/* Long package name cut with "..."; full name on hover when cut */
+.nd-header-details > .nd-header-package {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nd-header-details > span:last-child {
+  border-right: 0;
+  margin-right: 0;
+  padding-right: 0;
+}
+
+.nd-header-details b {
+  color: var(--nd-text);
+  font-weight: 600;
+}
+
+.nd-link {
+  color: var(--nd-purple);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Link shown as a button: no button border, background or padding */
+.nd-link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  line-height: inherit;
+}
+
+/* Set / Edit target link at the top right of the header */
+.nd-header-link {
+  margin-left: auto;
+}
+
+@media (max-width: 767px) {
+  .nd-header-details {
+    flex-wrap: wrap;
+  }
+}
+
+.nd-link-disabled {
+  color: var(--nd-muted);
+  cursor: not-allowed;
+}
+
+/* Exam countdown: ring, exam date, prep time used, package end line */
+.nd-countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.nd-countdown .nd-doughnut {
+  margin-bottom: 8px;
+}
+
+.nd-countdown-date {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--nd-text);
+}
+
+.nd-countdown-footer {
+  align-self: stretch;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--nd-border);
+  color: var(--nd-muted);
+  font-size: 15px;
+}
+
+.nd-countdown-footer b {
+  color: var(--nd-text);
+  font-weight: 600;
+}
+
+/* Scroll inside a section when the list is long */
+.nd-scroll {
+  max-height: 260px;
+  overflow: auto;
+}
+
+/* Fixed list height (practice results, exam scores): same box height whatever the list size */
+.nd-scroll-fixed {
+  height: 230px;
+  max-height: none;
+}
+
+/* Sections built later ("Coming soon"): fixed box height so the page layout stays complete */
+.nd-card-achievements {
+  min-height: 170px;
+}
+
+.nd-card-later {
+  min-height: 340px;
+}
+
+/* "Coming soon" boxes of sections still to be built: same height as the built section */
+.nd-card-practice {
+  min-height: 260px;
+}
+
+.nd-card-scores {
+  min-height: 340px;
+}
+
+.nd-card-list {
+  min-height: 255px;
+}
+
+.nd-card-lessons {
+  min-height: 230px;
+}
+
+.nd-card-points {
+  min-height: 200px;
+}
+
+/* Upcoming and Announcements lists: fixed height, scroll for more */
+.nd-scroll-side {
+  height: 190px;
+}
+
+/* Practice results list kept short so its row stays the height of the exam countdown */
+.nd-scroll-practice {
+  height: 165px;
+}
+
+/* Thin scroll bar wherever a section scrolls */
+.nd-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cfcbe6 transparent;
+}
+
+/* Bar area 11px wide; the visible thumb is 5px with a 6px gap from the content (no space
+   is kept when there is no scroll bar) */
+.nd-scroll::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+.nd-scroll::-webkit-scrollbar-thumb {
+  background: #cfcbe6;
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-left-width: 6px;
+  border-radius: 999px;
+}
+
+.nd-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.nd-strong {
+  font-weight: 600;
+  color: var(--nd-text);
+}
+
+/* Colour square used in legends */
+.nd-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--nd-purple);
+}
+
+.nd-dot-light {
+  background: var(--nd-purple-light);
+}
+
+.nd-legend {
+  display: flex;
+  gap: 18px;
+  margin-top: 10px;
+  color: var(--nd-muted);
+}
+
+.nd-legend span,
+.nd-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Resizable tables (useColumnResize): drag a column edge to resize that column */
+.nd-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+/* Two-column table (exam scores): score column as wide as its content, exam name takes the
+   rest (cut with "..." only when it does not fit) */
+.nd-table-compact {
+  table-layout: auto;
+}
+
+.nd-table-compact td:first-child {
+  width: 100%;
+  max-width: 0;
+}
+
+/* Score column never cut: as wide as its longest value */
+.nd-table-compact td:last-child {
+  width: 1%;
+  overflow: visible;
+}
+
+/* After a column drag the table width is set in px (wider than the box: scrolls sideways) */
+.nd-table[style] {
+  min-width: 0;
+}
+
+.nd-table th,
+.nd-table td {
+  position: relative;
+}
+
+/* Cell with a bar chart: hover text can show above the cell */
+.nd-table td.nd-td-chart {
+  overflow: visible;
+}
+
+/* Drag handle on the right edge of a column cell */
+.nd-col-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  border-right: 2px solid transparent;
+}
+
+.nd-col-resize:hover {
+  border-right-color: var(--nd-purple-light);
+}
+
+.nd-table th {
+  color: var(--nd-muted);
+  font-weight: 500;
+  padding: 0 6px 8px;
+}
+
+.nd-table td {
+  padding: 8px 6px;
+  border-top: 1px solid var(--nd-border);
+  vertical-align: middle;
+}
+
+.nd-table td {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* List rows: text on the left, score / action on the right */
+.nd-list-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--nd-border);
+}
+
+.nd-list-row:first-child {
+  border-top: 0;
+}
+
+.nd-list-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.nd-day {
+  margin-top: 6px;
+  color: var(--nd-purple);
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.nd-score {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--nd-text);
+}
+
+.nd-up {
+  color: var(--nd-green);
+  font-weight: 600;
+}
+
+.nd-down {
+  color: var(--nd-red);
+  font-weight: 600;
+}
+
+.nd-purple-text {
+  color: var(--nd-purple);
+  font-weight: 600;
+}
+
+.nd-card-footer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--nd-border);
+}
+
+/* Live class attendance rows: type, bar, count */
+.nd-attendance-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 38%) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.nd-attendance-count {
+  min-width: 52px;
+  text-align: right;
+}
+
+/* Donut with legend next to it, centred in the box */
+.nd-chart-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.nd-chart-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Points history: room for up to 5 legend lines, same box height for fewer types */
+.nd-chart-row-points {
+  min-height: 135px;
+}
+
+.nd-notice {
+  color: var(--nd-text);
+  overflow-wrap: anywhere;
+}
+
+/* Large screens (1600px and up): text one step bigger */
+@media (min-width: 1600px) {
+  .nd-page,
+  .nd-select,
+  .nd-header-details,
+  .nd-link,
+  .nd-countdown-footer {
+    font-size: 16px;
+  }
+
+  .nd-title {
+    font-size: 16px;
+  }
+
+  .nd-muted,
+  .nd-header-meta {
+    font-size: 15px;
+  }
+
+  .nd-welcome {
+    font-size: 26px;
+  }
+
+  .nd-countdown-date {
+    font-size: 18px;
+  }
+}
