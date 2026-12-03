@@ -221,9 +221,15 @@ const NewDashboard = () => {
                           className="nd-card-achievements"
                         />
                         <UpcomingCard />
-                        <LessonsCard />
-                        <PointsCard />
-                        <AnnouncementsCard />
+                        <LessonsCard
+                          category={category}
+                          isReady={!isExamLoading}
+                        />
+                        <PointsCard isReady={!isExamLoading} />
+                        <AnnouncementsCard
+                          category={category}
+                          isReady={!isExamLoading}
+                        />
                       </div>
                     </div>
                   </div>
