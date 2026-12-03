@@ -24,6 +24,17 @@
   }
 }
 
+/* Fill the width: same small side space at every screen size (the global rule adds up to
+   150px each side between 1500px and 1920px) */
+.nd-root .container-fluid.full__width__padding {
+  padding: 0 24px;
+}
+
+/* Less empty space under the last row (global sp_bottom_100 is 100px) */
+.nd-root .sp_bottom_100 {
+  padding-bottom: 24px;
+}
+
 .nd-page {
   --nd-purple: #4f44a6;
   --nd-purple-light: #e4e1f4;
