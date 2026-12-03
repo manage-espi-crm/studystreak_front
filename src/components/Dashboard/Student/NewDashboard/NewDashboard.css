@@ -533,13 +533,13 @@
   text-align: right;
 }
 
-/* Donut with legend next to it, centred in the box; when the box is too narrow (e.g. side
-   menu open) the legend moves below the donut */
+/* Donut with legend next to it, at the left of the box; when the box is too narrow (e.g.
+   side menu open) the legend moves below the donut */
 .nd-chart-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 12px 18px;
 }
 
