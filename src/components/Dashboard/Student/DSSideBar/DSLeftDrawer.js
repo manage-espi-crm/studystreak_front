@@ -171,6 +171,13 @@ const DSLeftDrawer = () => {
               ]
             : []),
           {
+            name: "Exam Reports",
+            icon: <BookMarked />,
+            disabled: !hasTcyCourse,
+            onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
+          },
+          // Below section hidden from the IELTS menu
+          /*{
             name: "Paper Test",
             icon: <Scroll />,
             link: "/paperTest",
@@ -199,7 +206,7 @@ const DSLeftDrawer = () => {
               count: count?.full_length_test_count,
               packageCount: count?.count,
             },
-          },
+          },*/
           {
             name: "Diagnostic Test",
             icon: <NotepadTextDashed />,
@@ -226,7 +233,8 @@ const DSLeftDrawer = () => {
             link: "/flashCard",
             state: { packageCount: count?.count },
           },
-          {
+          // Resources hidden from the IELTS menu and Reports moved to Exam Reports
+          /*{
             name: "Resources",
             icon: <FolderOpen />,
             link: "/resources",
@@ -236,7 +244,7 @@ const DSLeftDrawer = () => {
             name: "Reports",
             icon: <BookMarked />,
             link: "/reports",
-          },
+          },*/
           {
             name: "Settings",
             icon: <Settings />,
@@ -276,6 +284,12 @@ const DSLeftDrawer = () => {
             icon: <NotebookPen />,
             disabled: !hasTcyCourse,
             onClick: () => openTcyPage(category, "/tcypracticetestview/"),
+          },
+          {
+            name: "Exam Reports",
+            icon: <BookMarked />,
+            disabled: !hasTcyCourse,
+            onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
           },
           {
             name: "Diagnostic Test",
@@ -325,18 +339,18 @@ const DSLeftDrawer = () => {
             icon: <WalletCards />,
             link: "/flashCard",
           },
-          // Old PTE Reports page
+          // Old PTE Reports page and Reports move to Exam Reports
           /* {
             name: "Reports",
             icon: <BookMarked />,
             link: "/PTE/Dashboard",
-          }, */
+          },
           {
             name: "Reports",
             icon: <BookMarked />,
             disabled: !hasTcyCourse,
             onClick: () => openTcyPage(category, "/tcyreportsview/"),
-          },
+          },*/
           {
             name: "Settings",
             icon: <Settings />,

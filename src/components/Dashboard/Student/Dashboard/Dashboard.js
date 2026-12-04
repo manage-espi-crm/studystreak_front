@@ -86,18 +86,18 @@ const Dashboard = () => {
             link: "/studentLiveClasses",
             state: { activeTab: "Speaking Practice" },
           },
-          {
-            name: "Practice Test",
-            icon: <Pencil width={35} height={35} />,
-            link: "/practiceTest",
-            state: { count: count?.practice_test_count },
-          },
-          {
-            name: "Full Length Test",
-            icon: <ClipboardList width={35} height={35} />,
-            link: "/fullLengthTest",
-            state: { count: count?.full_length_test_count },
-          },
+          // {
+          //   name: "Practice Test",
+          //   icon: <Pencil width={35} height={35} />,
+          //   link: "/practiceTest",
+          //   state: { count: count?.practice_test_count },
+          // },
+          // {
+          //   name: "Full Length Test",
+          //   icon: <ClipboardList width={35} height={35} />,
+          //   link: "/fullLengthTest",
+          //   state: { count: count?.full_length_test_count },
+          // },
           {
             name: "Regular Classes",
             icon: <Video width={35} height={35} />,
@@ -132,9 +132,9 @@ const Dashboard = () => {
             link: "/resources",
           },
           {
-            name: "Reports",
+            name: "Exam Reports",
             icon: <BookMarked width={35} height={35} />,
-            link: "/reports",
+            onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
           },
         ]
       : category === "PTE" || category === "DUOLINGO" || category === "TOEFL"
@@ -212,10 +212,10 @@ const Dashboard = () => {
             link: "/resources",
           },
           {
-            name: "Reports",
+            name: "Exam Reports",
             icon: <BookMarked width={35} height={35} />,
             disabled: !selectedCourse?.has_tcy_course,
-            onClick: () => openTcyPage(category, "/tcyreportsview/"),
+            onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
           },
         ]
       : [

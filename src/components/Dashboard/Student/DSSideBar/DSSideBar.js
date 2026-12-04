@@ -79,6 +79,13 @@ const DSSidebar = () => {
               ]
             : []),
           {
+            name: "Exam Reports",
+            icon: <BookMarked />,
+            disabled: !hasTcyCourse,
+            onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
+          },
+          // Below section hidden from the IELTS menu
+          /*{
             name: "Paper Test",
             icon: <Scroll />,
             link: "/paperTest",
@@ -107,7 +114,7 @@ const DSSidebar = () => {
               count: count?.full_length_test_count,
               packageCount: count?.count,
             },
-          },
+          },*/
           {
             name: "Diagnostic Test",
             icon: <NotepadTextDashed />,
@@ -134,7 +141,8 @@ const DSSidebar = () => {
             link: "/flashCard",
             state: { packageCount: count?.count },
           },
-          {
+          // Resources hidden from the IELTS menu and Reports moved to Exam Reports
+          /*{
             name: "Resources",
             icon: <FolderOpen />,
             link: "/resources",
@@ -144,7 +152,7 @@ const DSSidebar = () => {
             name: "Reports",
             icon: <BookMarked />,
             link: "/reports",
-          },
+          },*/
           {
             name: "Settings",
             icon: <Settings />,
@@ -178,6 +186,12 @@ const DSSidebar = () => {
             icon: <NotebookPen />,
             disabled: !hasTcyCourse,
             onClick: () => openTcyPage(category, "/tcypracticetestview/"),
+          },
+          {
+            name: "Exam Reports",
+            icon: <BookMarked />,
+            disabled: !hasTcyCourse,
+            onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
           },
           {
             name: "Diagnostic Test",
@@ -231,13 +245,13 @@ const DSSidebar = () => {
             name: "Reports",
             icon: <BookMarked />,
             link: "/PTE/Dashboard",
-          }, */
+          },
           {
             name: "Reports",
             icon: <BookMarked />,
             disabled: !hasTcyCourse,
             onClick: () => openTcyPage(category, "/tcyreportsview/"),
-          },
+          }, */
           {
             name: "Settings",
             icon: <Settings />,
