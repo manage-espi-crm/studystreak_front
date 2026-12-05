@@ -4,6 +4,7 @@ import Table from "../../../UI/Table";
 import Loading from "../../../UI/Loading";
 import DSSidebar from "../DSSideBar/DSSideBar";
 import ajaxCall from "../../../../helpers/ajaxCall";
+import { openTcyPage } from "../../../../helpers/tcy";
 import listeningBandValues from "../../../../utils/bandValues/listeningBandValues";
 import readingBandValues from "../../../../utils/bandValues/ReadingBandValues";
 import PointHistory from "../PointHistory/PointHistory";
@@ -50,7 +51,21 @@ const Progress = () => {
       cellRenderer: (params) => params.rowIndex + 1,
       width: 80,
     },
-    { headerName: "Test Name", field: "test_name", flex: 2, minWidth: 220 },
+    {
+      headerName: "Test Name",
+      field: "test_name",
+      flex: 2,
+      minWidth: 220,
+      cellRenderer: (params) => (
+        <button
+          type="button"
+          className="btn btn-link p-0 text-start"
+          onClick={() => openTcyPage(category, "/tcytesthistoryview/")}
+        >
+          {params.value}
+        </button>
+      ),
+    },
     { headerName: "Score", field: "total_score", width: 110 },
     { headerName: "Total Questions", field: "total_questions", width: 150 },
     { headerName: "Correct", field: "total_correct", width: 110 },
@@ -62,6 +77,22 @@ const Progress = () => {
       minWidth: 190,
       valueFormatter: (params) =>
         params.value ? moment(params.value).format("MMM DD, YYYY hh:mm A") : "",
+    },
+    {
+      headerName: "View",
+      field: "id",
+      width: 250,
+      cellRenderer: (params) => {
+        return (
+          <button
+            type="button"
+            className="take-test"
+            onClick={() => openTcyPage(category, "/tcytesthistoryview/")}
+          >
+            view
+          </button>
+        );
+      },
     },
   ];
 
