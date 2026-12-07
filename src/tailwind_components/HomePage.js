@@ -131,6 +131,8 @@ const HomePage = () => {
           navigate("/admin-dashboard");
         } else if (userRole === "Tutor") {
           navigate("/tutor-liveClass");
+        } else if (userRole === "Faculty") {
+          navigate("/faculty-dashboard");
         } else {
           // Default to student dashboard for any other logged-in user
           navigate("/studentDashboard");

@@ -188,6 +188,8 @@ const NavBar = ({
                             ? "/admin-dashboard"
                             : role === "Tutor"
                             ? "/tutor-liveClass"
+                            : role === "Faculty"
+                            ? "/faculty-dashboard"
                             : "/studentDashboard"
                         }
                       >
