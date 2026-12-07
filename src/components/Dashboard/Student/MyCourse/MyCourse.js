@@ -98,7 +98,7 @@ const MyCourse = () => {
     fetchExpiryDates();
   }, [fetchExpiryDates]);
 
-  // Opens the student's TCY dashboard (TCY auto-login link) in the same tab
+  // Opens the student's TCY online test page (TCY auto-login link) in the same tab
   const openTcyCourse = async (courseId) => {
     showTcyLoader();
     const response = await ajaxCall(

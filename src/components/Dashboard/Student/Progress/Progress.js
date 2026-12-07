@@ -12,7 +12,7 @@ import LevelOfStudent from "./LevelOfStudent/LevelOfStudent";
 
 const Progress = () => {
   const [band, setBand] = useState(0);
-  const [fltBand, setFltBand] = useState(0);
+  const [, setFltBand] = useState(0);
   const [totalPoints, setTotalPoints] = useState(0);
   const [badges, setBadges] = useState([]);
   const [fltData, setFltData] = useState([]);
@@ -121,8 +121,9 @@ const Progress = () => {
   const getExamList = (category) => {
     switch (category) {
       case "IELTS":
+        // IELTS: Mini Test, Practice Test and Full Length Test cards hidden
         return [
-          {
+          /* {
             name: "Mini Test",
             lastScore: miniTestData[0]?.band,
             count: studentExams?.miniTest,
@@ -136,7 +137,7 @@ const Progress = () => {
             name: "Full Length Test",
             lastScore: fltBand,
             count: studentExams?.fullLengthTest,
-          },
+          }, */
         ];
 
       // PTE exam cards replaced by the TCY results table
