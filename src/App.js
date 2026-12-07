@@ -42,6 +42,7 @@ import ErrorPage from "./pages/ErrorPage/ErrorPage";
 import StudentNavBarRoute from "./layout/StudentNavBarRoute";
 import AdminNavBarRoute from "./layout/AdminNavBarRoute";
 import TutorNavBarRoute from "./layout/TutorNavBarRoute";
+import FacultyNavBarRoute from "./layout/FacultyNavBarRoute";
 
 //-----------------------> Student <----------------------------------------------
 
@@ -96,6 +97,10 @@ import APodcast from "./components/Dashboard/Admin/Podcast/Podcast";
 //------------------------> Tutor <------------------------------------------
 
 import TLiveClass from "./components/Dashboard/Tutor/LiveClass/LiveClass";
+
+//------------------------> Faculty <------------------------------------------
+
+import FacultyDashboard from "./components/Dashboard/Faculty/Dashboard/FacultyDashboard";
 
 //------------------------> Exam <------------------------------------------
 
@@ -279,6 +284,13 @@ const App = () => {
             <Route
               path="/tutor-liveClass"
               Component={withBootstrap(TLiveClass)}
+            />
+          </Route>
+
+          <Route element={<FacultyNavBarRoute isProtected={true} />}>
+            <Route
+              path="/faculty-dashboard"
+              Component={withBootstrap(FacultyDashboard)}
             />
           </Route>
 
