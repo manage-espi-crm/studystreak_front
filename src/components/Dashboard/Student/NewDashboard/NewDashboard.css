@@ -24,6 +24,17 @@
   }
 }
 
+/* Fill the width: same small side space at every screen size (the global rule adds up to
+   150px each side between 1500px and 1920px) */
+.nd-root .container-fluid.full__width__padding {
+  padding: 0 24px;
+}
+
+/* Less empty space under the last row (global sp_bottom_100 is 100px) */
+.nd-root .sp_bottom_100 {
+  padding-bottom: 24px;
+}
+
 .nd-page {
   --nd-purple: #4f44a6;
   --nd-purple-light: #e4e1f4;
@@ -522,18 +533,40 @@
   text-align: right;
 }
 
-/* Donut with legend next to it, centred in the box */
+/* Donut with legend next to it, at the left of the box; when the box is too narrow (e.g.
+   side menu open) the legend moves below the donut */
 .nd-chart-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
+  justify-content: flex-start;
+  gap: 12px 18px;
 }
 
 .nd-chart-legend {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* Legend line ("Flash cards 0") never splits over two lines */
+.nd-chart-legend span {
+  white-space: nowrap;
+}
+
+/* Lessons & assignments footer: "Assignments" on the left, "4 of 6 submitted" on the right,
+   bar below; in a narrow box "4 of 6 submitted" moves to the next line as a whole */
+.nd-lessons-assignments {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.nd-lessons-assignments span {
+  white-space: nowrap;
 }
 
 /* Points history: room for up to 5 legend lines, same box height for fewer types */
@@ -544,6 +577,14 @@
 .nd-notice {
   color: var(--nd-text);
   overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+/* Announcements row: "Valid till" line above the notice text */
+.nd-list-row-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
 }
 
 /* Large screens (1600px and up): text one step bigger */
