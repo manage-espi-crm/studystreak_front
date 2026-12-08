@@ -31,7 +31,7 @@ const initialCourseData = {
   Support_Available: false,
   is_additional_free_course: false,
   is_tcy_course: false,
-  tcyCourse: "",
+  tcyCourses: [],
   is_active: false,
   Requirements: [],
   requirementId: [],
@@ -104,7 +104,7 @@ const validateForm = (createCourseData, setFormError) => {
     setFormError("FAQs is Required");
     return false;
   }
-  if (createCourseData.is_tcy_course && !createCourseData.tcyCourse) {
+  if (createCourseData.is_tcy_course && createCourseData.tcyCourses.length === 0) {
     setFormError("Select a TCY course.");
     return false;
   }
@@ -187,12 +187,12 @@ const CreateCourse = ({ setMainTab }) => {
         .toLowerCase()
         .includes(selectedCategoryName.toLowerCase())
     )
-    .map((item) => ({ value: item.id, name: item.label }));
+    .map((item) => ({ id: item.id, name: item.label }));
   
     // Select TCY Course usable only when TCY Course is ticked and a category is selected
   const tcyEnabled = Boolean(createCourseData.is_tcy_course && createCourseData.Category);
   // Language fixed to English (dropdown disabled) once a TCY course is selected
-  const languageLocked = Boolean(tcyEnabled && createCourseData.tcyCourse);
+  const languageLocked = Boolean(tcyEnabled && createCourseData.tcyCourses.length > 0);
   const englishId = languageList.find((l) => l.name?.toLowerCase() === "english")?.id;
 
   const handleTabChange = (tab) => {
@@ -270,7 +270,9 @@ const CreateCourse = ({ setMainTab }) => {
       );
       formData.append("is_tcy_course", createCourseData.is_tcy_course);
       if (createCourseData.is_tcy_course) {
-        formData.append("tcy_course", createCourseData.tcyCourse);
+        createCourseData.tcyCourses.forEach((item) => {
+          formData.append("tcy_course", item.id);
+        });
       }
       createCourseData.requirementId.forEach((id) => {
         formData.append(`Requirements`, id);
@@ -390,7 +392,7 @@ const CreateCourse = ({ setMainTab }) => {
                       // Ticking Additional Free Course unticks TCY Course
                       if (e.target.checked) {
                         dispatchCreateCourse({ type: "is_tcy_course", value: false });
-                        dispatchCreateCourse({ type: "tcyCourse", value: "" });
+                        dispatchCreateCourse({ type: "tcyCourses", value: [] });
                       }
                     }}
                   />{" "}
@@ -417,7 +419,7 @@ const CreateCourse = ({ setMainTab }) => {
                           value: false,
                         });
                       } else {
-                        dispatchCreateCourse({ type: "tcyCourse", value: "" });
+                        dispatchCreateCourse({ type: "tcyCourses", value: [] });
                       }
                     }}
                   />{" "}
@@ -445,7 +447,7 @@ const CreateCourse = ({ setMainTab }) => {
                       type: "lessonsId",
                       value: [],
                     });
-                    dispatchCreateCourse({ type: "tcyCourse", value: "" });
+                    dispatchCreateCourse({ type: "tcyCourses", value: [] });
                   }}
                   isSearch={true}
                   url="/categoryview/"
@@ -464,18 +466,19 @@ const CreateCourse = ({ setMainTab }) => {
                 className="dashboard__selector"
                 style={tcyEnabled ? undefined : { opacity: 0.5, cursor: "not-allowed" }}
               >
-                <SingleSelection
+                <SelectionBox
                   key={`${createCourseData.Category || "no-category"}-${tcyList.length}-${tcyEnabled}`}
-                  value={tcyEnabled ? createCourseData.tcyCourse : "-"}
-                  onChange={(val) => {
-                    dispatchCreateCourse({ type: "tcyCourse", value: val });
-                    if (val && englishId) {
+                  value={tcyEnabled ? createCourseData.tcyCourses : []}
+                  onSelect={(val) => {
+                    dispatchCreateCourse({ type: "tcyCourses", value: val });
+                    if (val.length && englishId) {
                       dispatchCreateCourse({ type: "Language", value: englishId });
                     }
                   }}
                   isSearch={true}
+                  multiple={true}
                   isStatic={true}
-                  cols={tcyEnabled ? tcyOptions : [{ value: "-", name: "-- None --" }]}
+                  cols={tcyEnabled ? tcyOptions : []}
                   disabled={!tcyEnabled}
                 />
               </div>

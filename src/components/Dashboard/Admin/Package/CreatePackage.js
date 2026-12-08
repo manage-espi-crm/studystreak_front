@@ -13,6 +13,7 @@ const initialPackageData = {
   duration: 0,
   category: "",
   select_course: "",
+  selected_tcy_course: "",
   additional_courses: [],
   additional_coursesId: [],
   soft_copy: false,
@@ -87,9 +88,13 @@ const FEATURE_COUNTS = [
   ["counselling", "counselling_count", "Counselling"],
 ];
 
-const validateForm = (createPackageData, setFormError) => {
+const validateForm = (createPackageData, setFormError, tcyCourseList) => {
   if (!createPackageData.select_course) {
     setFormError("Course is Required");
+    return false;
+  }
+  if (tcyCourseList.length && !createPackageData.selected_tcy_course) {
+    setFormError("Please select a TCY course for this package.");
     return false;
   }
   if (
@@ -134,6 +139,7 @@ const CreatePackage = ({ setMainTab }) => {
   const [activeTab, setActiveTab] = useState("Package");
   // Course options, used to find the selected course's category
   const [courseList, setCourseList] = useState([]);
+  const [tcyCourseList, setTcyCourseList] = useState([]);
   const authData = useSelector((state) => state.authStore);
 
   const handleTabChange = (tab) => {
@@ -142,6 +148,7 @@ const CreatePackage = ({ setMainTab }) => {
 
   const resetReducerForm = () => {
     dispatchCreatePackage({ type: "reset" });
+    setTcyCourseList([]);
     setFormStatus({ isError: false, errMsg: null, isSubmitting: false });
   };
 
@@ -159,7 +166,7 @@ const CreatePackage = ({ setMainTab }) => {
 
   const createPackage = async (e) => {
     e.preventDefault();
-    if (!validateForm(createPackageData, setFormError)) return;
+    if (!validateForm(createPackageData, setFormError, tcyCourseList)) return;
     setFormStatus({ isError: false, errMsg: null, isSubmitting: true });
     const {
       category,
@@ -168,6 +175,7 @@ const CreatePackage = ({ setMainTab }) => {
       ...packagePayload
     } = createPackageData;
     packagePayload.additional_courses = additional_coursesId;
+    packagePayload.selected_tcy_course = createPackageData.selected_tcy_course || null;
     // Empty counts sent as 0
     FEATURE_COUNTS.forEach(([, count]) => {
       if (packagePayload[count] === "") packagePayload[count] = 0;
@@ -234,6 +242,8 @@ const CreatePackage = ({ setMainTab }) => {
                       type: "select_course",
                       value: "",
                     });
+                    dispatchCreatePackage({ type: "selected_tcy_course", value: "" });
+                    setTcyCourseList([]);
                     dispatchCreatePackage({
                       type: "additional_courses",
                       value: [],
@@ -264,6 +274,8 @@ const CreatePackage = ({ setMainTab }) => {
                       type: "select_course",
                       value: val,
                     });
+                    dispatchCreatePackage({ type: "selected_tcy_course", value: "" });
+                    setTcyCourseList([]);
                     // Category set to the selected course's category; additional courses cleared when it changes
                     const courseCategory = courseList.find((c) => c.id === val)?.Category;
                     if (courseCategory && courseCategory !== createPackageData.category) {
@@ -276,6 +288,34 @@ const CreatePackage = ({ setMainTab }) => {
                   url={courseListUrl(createPackageData.category, false)}
                   objKey={["Course_Title"]}
                   onDataLoaded={setCourseList}
+                />
+              </div>
+            </div>
+            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mb-4">
+              <div className="dashboard__select__heading">
+                <span>TCY Course</span>
+              </div>
+              <div
+                className="dashboard__selector"
+                style={tcyCourseList.length ? undefined : { opacity: 0.5, cursor: "not-allowed" }}
+              >
+                <SingleSelection
+                  key={createPackageData.select_course || "no-course"}
+                  value={createPackageData.selected_tcy_course}
+                  onChange={(val) => {
+                    dispatchCreatePackage({ type: "selected_tcy_course", value: val });
+                  }}
+                  isSearch={true}
+                  isStatic={!createPackageData.select_course}
+                  cols={[]}
+                  url={
+                    createPackageData.select_course
+                      ? `/tcycourselist/?course=${createPackageData.select_course}`
+                      : ""
+                  }
+                  objKey={["tcy_course_name"]}
+                  onDataLoaded={setTcyCourseList}
+                  disabled={!tcyCourseList.length}
                 />
               </div>
             </div>
