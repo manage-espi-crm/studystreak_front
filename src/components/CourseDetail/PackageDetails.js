@@ -63,6 +63,12 @@ const PackageDetails = ({
       practice_test_count,
       full_length_test,
       full_length_test_count,
+      item_wise_test,
+      item_wise_test_count,
+      mini_test,
+      mini_test_count,
+      pre_ielts_module,
+      pre_ielts_module_text,
       speaking_practice,
       speaking_practice_count,
       tutor_support,
@@ -132,7 +138,25 @@ const PackageDetails = ({
               "Full Length Test",
               full_length_test_count
             )}
+            {renderListItem(
+              item_wise_test,
+              "Item-wise Test",
+              item_wise_test_count
+            )}
+            {renderListItem(
+              mini_test,
+              "Mini Test",
+              mini_test_count
+            )}
           </ul>
+          {pre_ielts_module && pre_ielts_module_text?.trim() && (
+            <>
+              <div className="pricingarea__list__content">Pre IELTS Module</div>
+              <p className="mt-3" style={{ whiteSpace: "pre-line" }}>
+                {pre_ielts_module_text}
+              </p>
+            </>
+          )}
           <div className="pricingarea__list__content">Classes</div>
           <ul className="mt-4">
             {renderListItem(

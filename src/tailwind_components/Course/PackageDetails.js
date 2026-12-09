@@ -50,6 +50,17 @@ const getPackageFeatures = (pkg) =>
       enabled: pkg.full_length_test,
     },
     {
+      label: "Item-wise Test",
+      count:
+        pkg.item_wise_test_count !== -1 ? pkg.item_wise_test_count : null,
+      enabled: pkg.item_wise_test,
+    },
+    {
+      label: "Mini Test",
+      count: pkg.mini_test_count !== -1 ? pkg.mini_test_count : null,
+      enabled: pkg.mini_test,
+    },
+    {
       label: "Speaking Evaluation",
       count: pkg.speaking_test_count !== -1 ? pkg.speaking_test_count : null,
       enabled: pkg.speaking_test,
@@ -212,6 +223,16 @@ const PackageDetails = ({ packages, courseName, courseType, courseCategory }) =>
                       </Link>
                     ))}
                   </div>
+                </div>
+              )}
+              {pkg.pre_ielts_module && pkg.pre_ielts_module_text?.trim() && (
+                <div className="mt-2 flex items-start gap-2.5 rounded-xl border-l-4 border-primary-500 bg-primary-50 px-3 py-2.5">
+                  <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+                    <BookOpen size={13} />
+                  </span>
+                  <p className="text-sm font-semibold leading-snug text-primary-800 whitespace-pre-line break-words">
+                    {pkg.pre_ielts_module_text}
+                  </p>
                 </div>
               )}
             </div>

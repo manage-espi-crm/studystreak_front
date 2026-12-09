@@ -19,12 +19,18 @@ const initialPackageData = {
   hard_copy: false,
   full_length_test: false,
   full_length_test_count: 0,
+  item_wise_test: false,
+  item_wise_test_count: 0,
+  mini_test: false,
+  mini_test_count: 0,
   practice_test: false,
   practice_test_count: 0,
   speaking_test: false,
   speaking_test_count: 0,
   writing_evaluation: false,
   writing_evaluation_count: 0,
+  pre_ielts_module: false,
+  pre_ielts_module_text: "",
   live_classes_membership: false,
   online_membership: false,
   offline_membership: false,
@@ -76,8 +82,10 @@ const tabs = [
 // [checkbox, its count, label] for each package feature that has a count
 const FEATURE_COUNTS = [
   ["full_length_test", "full_length_test_count", "Full Length Test"],
+  ["item_wise_test", "item_wise_test_count", "Item-wise Test"],
+  ["mini_test", "mini_test_count", "Mini Test"],
   ["practice_test", "practice_test_count", "Practice Test"],
-  ["speaking_test", "speaking_test_count", "Specking Test"],
+  ["speaking_test", "speaking_test_count", "Speaking Test"],
   ["writing_evaluation", "writing_evaluation_count", "Writing Evaluation"],
   ["one_to_one_doubt_solving", "one_to_one_doubt_solving_count", "One To One Doubt Solving"],
   ["group_doubt_solving", "group_doubt_solving_count", "Group Doubt Solving"],
@@ -119,6 +127,16 @@ const validateForm = (createPackageData, setFormError) => {
   if (featureWithoutCount) {
     setFormError(
       `Please enter a count greater than 0 for ${featureWithoutCount[2]}, or uncheck its checkbox.`
+    );
+    return false;
+  }
+  // Ticked Pre IELTS Module needs its text
+  if (
+    createPackageData.pre_ielts_module &&
+    !createPackageData.pre_ielts_module_text.trim()
+  ) {
+    setFormError(
+      "Please enter the Pre IELTS Module text, or uncheck its checkbox."
     );
     return false;
   }
@@ -191,7 +209,13 @@ const CreatePackage = ({ setMainTab }) => {
         setMainTab("View Package");
         toast.success("Package Created Successfully");
       } else if ([400, 404].includes(response.status)) {
-        toast.error("Some Problem Occurred. Please try again.");
+        // First field error from the server, e.g. a missing Pre IELTS text
+        const firstError = Object.values(response.data || {}).flat()[0];
+        toast.error(
+          typeof firstError === "string"
+            ? firstError
+            : "Some Problem Occurred. Please try again."
+        );
       }
     } catch (error) {
       setFormStatus({
@@ -465,10 +489,10 @@ const CreatePackage = ({ setMainTab }) => {
             <div className="col-xl-6 col-lg-6 col-md-6 col-12 mt-4">
               <div className="dashboard__form__wraper">
                 <div className="dashboard__form__input">
-                  <label>Specking Test Count</label>
+                  <label>Speaking Test Count</label>
                   <input
                     type="number"
-                    placeholder="Specking Test Count"
+                    placeholder="Speaking Test Count"
                     value={createPackageData?.speaking_test_count}
                     // Empty count is set to 0 on blur
                     onBlur={() => createPackageData.speaking_test_count === "" && dispatchCreatePackage({ type: "speaking_test_count", value: 0 })}
@@ -481,7 +505,7 @@ const CreatePackage = ({ setMainTab }) => {
                   />
                 </div>
                 <div className="form__check">
-                  <label>Specking Test</label>{" "}
+                  <label>Speaking Test</label>{" "}
                   <input
                     type="checkbox"
                     value={createPackageData?.speaking_test}
@@ -528,6 +552,108 @@ const CreatePackage = ({ setMainTab }) => {
                     }}
                   />
                 </div>
+              </div>
+            </div>
+            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mt-4">
+              <div className="dashboard__form__wraper">
+                <div className="dashboard__form__input">
+                  <label>TCY Item-wise Test Count</label>
+                  <input
+                    type="number"
+                    placeholder="Item-wise Test Count"
+                    value={createPackageData?.item_wise_test_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.item_wise_test_count === "" && dispatchCreatePackage({ type: "item_wise_test_count", value: 0 })}
+                    onChange={(e) => {
+                      dispatchCreatePackage({
+                        type: "item_wise_test_count",
+                        value: e.target.value,
+                      });
+                    }}
+                  />
+                </div>
+                <div className="form__check">
+                  <label>TCY Item-wise Test</label>{" "}
+                  <input
+                    type="checkbox"
+                    value={createPackageData?.item_wise_test}
+                    checked={createPackageData?.item_wise_test}
+                    onChange={(e) => {
+                      dispatchCreatePackage({
+                        type: "item_wise_test",
+                        value: e.target.checked,
+                      });
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mt-4">
+              <div className="dashboard__form__wraper">
+                <div className="dashboard__form__input">
+                  <label>TCY Mini Test Count</label>
+                  <input
+                    type="number"
+                    placeholder="Mini Test Count"
+                    value={createPackageData?.mini_test_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.mini_test_count === "" && dispatchCreatePackage({ type: "mini_test_count", value: 0 })}
+                    onChange={(e) => {
+                      dispatchCreatePackage({
+                        type: "mini_test_count",
+                        value: e.target.value,
+                      });
+                    }}
+                  />
+                </div>
+                <div className="form__check">
+                  <label>TCY Mini Test</label>{" "}
+                  <input
+                    type="checkbox"
+                    value={createPackageData?.mini_test}
+                    checked={createPackageData?.mini_test}
+                    onChange={(e) => {
+                      dispatchCreatePackage({
+                        type: "mini_test",
+                        value: e.target.checked,
+                      });
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mt-4">
+              <div className="dashboard__form__wraper">
+                <div className="form__check">
+                  <label>TCY Pre IELTS Module</label>{" "}
+                  <input
+                    type="checkbox"
+                    value={createPackageData?.pre_ielts_module}
+                    checked={createPackageData?.pre_ielts_module}
+                    onChange={(e) => {
+                      dispatchCreatePackage({
+                        type: "pre_ielts_module",
+                        value: e.target.checked,
+                      });
+                    }}
+                  />
+                </div>
+                {/* Text shown to students while the checkbox is ticked */}
+                {createPackageData?.pre_ielts_module && (
+                  <div className="dashboard__form__input mt-2">
+                    <textarea
+                      rows={2}
+                      placeholder="Pre IELTS Module details shown to students"
+                      value={createPackageData?.pre_ielts_module_text}
+                      onChange={(e) => {
+                        dispatchCreatePackage({
+                          type: "pre_ielts_module_text",
+                          value: e.target.value,
+                        });
+                      }}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </div>
