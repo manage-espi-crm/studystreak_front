@@ -486,7 +486,10 @@ const Dashboard = () => {
                         {(category === "IELTS" || category === "GENERAL") && (
                           <div className="online__course__wrap mt-0">
                             <div className="row instructor__slider__active row__custom__class">
-                              <ScoreCard course={category} />
+                              {/* IELTS: latest Practice Test / Full Length Test cards hidden */}
+                              {category === "GENERAL" && (
+                                <ScoreCard course={category} />
+                              )}
                               {category === "IELTS" && (
                                 <TcyScoreCard category={category} />
                               )}
