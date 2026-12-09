@@ -226,11 +226,11 @@ const PackageDetails = ({ packages, courseName, courseType, courseCategory }) =>
                 </div>
               )}
               {pkg.pre_ielts_module && pkg.pre_ielts_module_text?.trim() && (
-                <div className="mt-2 flex items-start gap-2.5 rounded-xl border-l-4 border-primary-500 bg-primary-50 px-3 py-2.5">
-                  <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700">
+                <div className="mt-2 flex items-center gap-2.5 rounded-xl border-l-4 border-primary-500 bg-primary-50 px-3 py-2.5">
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700">
                     <BookOpen size={13} />
                   </span>
-                  <p className="text-sm font-semibold leading-snug text-primary-800 whitespace-pre-line break-words">
+                  <p className="mb-0 text-sm font-semibold leading-snug text-primary-800 whitespace-pre-line break-words">
                     {pkg.pre_ielts_module_text}
                   </p>
                 </div>
