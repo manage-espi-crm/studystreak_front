@@ -53,6 +53,7 @@ const CourseDetailsCard = ({ courseDetail, batches }) => {
       icon: User,
       bg: "bg-primary-50",
       color: "text-primary-500",
+      hideIfEmpty: true,
     },
     {
       label: "Course Delivery",
@@ -75,7 +76,7 @@ const CourseDetailsCard = ({ courseDetail, batches }) => {
       bg: "bg-error-50",
       color: "text-error-500",
     },
-  ];
+  ].filter((item) => !(item.hideIfEmpty && !item.value));
 
   return (
     <div className="bg-white rounded-2xl shadow-card border border-neutral-200 p-8 mb-12">
@@ -90,7 +91,11 @@ const CourseDetailsCard = ({ courseDetail, batches }) => {
         />
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div
+        className={`grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 ${
+          metaItems.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"
+        }`}
+      >
         {metaItems.map(({ label, value, icon: Icon, bg, color }) => (
           <div
             key={label}
