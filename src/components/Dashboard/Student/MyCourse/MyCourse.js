@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import moment from "moment";
+import { CheckCircle } from "lucide-react";
 import Loading from "../../../UI/Loading";
 import DSSidebar from "../DSSideBar/DSSideBar";
 import BuyCourse from "../BuyCourse/BuyCourse";
@@ -98,6 +99,17 @@ const MyCourse = () => {
     fetchExpiryDates();
   }, [fetchExpiryDates]);
 
+  // Active package name(s) of a course (TCY or normal), from /student/course-enrollment/;
+  // a course can come from more than one package
+  const getActivePackageNames = (courseId) =>
+    [
+      ...new Set(
+        (Array.isArray(expiryDate) ? expiryDate : [])
+          .filter((item) => item.course_id === courseId && item.package_name)
+          .map((item) => item.package_name)
+      ),
+    ].join(", ");
+
   // Opens the student's TCY online test page (TCY auto-login link) in the same tab
   const openTcyCourse = async (courseId) => {
     showTcyLoader();
@@ -142,6 +154,22 @@ const MyCourse = () => {
     } else {
       return `${minutes} Minutes`;
     }
+  };
+
+  // Same light green pill as the "Free Practice Test" badge (Tailwind success-100 / success-700);
+  // inline because Tailwind classes are not built for this Bootstrap page
+  const activeBadgeStyle = {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 6,
+    padding: "4px 12px",
+    borderRadius: 9999,
+    background: "#DCFCE7",
+    color: "#15803D",
+    fontSize: 14,
+    fontWeight: 500,
+    lineHeight: "20px",
+    verticalAlign: "middle",
   };
 
   const myCourseButtonStyle = {
@@ -223,6 +251,15 @@ const MyCourse = () => {
                               <div className="gridarea__content d-flex flex-column justify-content-between flex-grow-1">
                                 <div className="gridarea__heading">
                                   <h3>{item?.Course_Title}</h3>
+                                  {getActivePackageNames(item?.id) && (
+                                    <div className="mb-2">
+                                      {getActivePackageNames(item?.id)}
+                                      <span className="ms-2" style={activeBadgeStyle}>
+                                        <CheckCircle size={14} />
+                                        Active
+                                      </span>
+                                    </div>
+                                  )}
                                 </div>
                                 <div className="gridarea__list">
                                   <ul className="ps-0">
