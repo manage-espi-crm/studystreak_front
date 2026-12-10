@@ -11,13 +11,13 @@ import PointHistory from "../PointHistory/PointHistory";
 import LevelOfStudent from "./LevelOfStudent/LevelOfStudent";
 
 const Progress = () => {
-  const [band, setBand] = useState(0);
+  const [, setBand] = useState(0);
   const [, setFltBand] = useState(0);
   const [totalPoints, setTotalPoints] = useState(0);
   const [badges, setBadges] = useState([]);
   const [fltData, setFltData] = useState([]);
   const [lessons, setLessons] = useState([]);
-  const [miniTestData, setMiniTestData] = useState([]);
+  const [, setMiniTestData] = useState([]);
   const [studentLessons, setStudentLessons] = useState([]);
   const [practiceTestData, setPracticeTestData] = useState([]);
   const [expectedScore, setExpectedScore] = useState({});
@@ -155,6 +155,8 @@ const Progress = () => {
         return [];
 
       default:
+        return [];
+      /* default:
         return [
           {
             name: "Mini Test",
@@ -166,7 +168,7 @@ const Progress = () => {
             lastScore: band.toFixed(1),
             count: studentExams?.practiceTest,
           },
-        ];
+        ]; */
     }
   };
 
@@ -212,10 +214,11 @@ const Progress = () => {
   };
 
   const classList =
-    category === "IELTS" ||
-    category === "PTE" ||
-    category === "DUOLINGO" ||
-    category === "TOEFL"
+    // category === "IELTS" ||
+    // category === "PTE" ||
+    // category === "DUOLINGO" ||
+    // category === "TOEFL"
+    category
       ? [...commonClassList, speakingPracticeClass]
       : commonClassList;
 
@@ -590,12 +593,13 @@ const Progress = () => {
   };
 
   useEffect(() => {
-    if (
+    /* if (
       category === "PTE" ||
       category === "DUOLINGO" ||
       category === "TOEFL" ||
       category === "IELTS"
-    ) {
+    ) { */
+    if (category) {
       setTcyLoading(true);
       fetchTestData(
         `/tcyprogressview/?category=${encodeURIComponent(category)}`,
@@ -739,10 +743,12 @@ const Progress = () => {
                       </h4>
                     </div>
                     {/* IELTS / PTE / Duolingo / TOEFL: TCY test results grid (empty grid when no results) */}
-                    {(category === "IELTS" ||
+                    {/* Every category: TCY results grid */}
+                    {/* {(category === "IELTS" ||
                       category === "PTE" ||
                       category === "DUOLINGO" ||
-                      category === "TOEFL") && (
+                      category === "TOEFL") && ( */}
+                    {category && (
                       <div className="mb-5">
                         <h5 className="mb-3">Practice Exam</h5>
                         {tcyLoading ? (

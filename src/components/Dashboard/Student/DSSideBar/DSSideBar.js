@@ -164,7 +164,9 @@ const DSSidebar = () => {
             link: "/logout",
           },
         ]
-      : category === "PTE" || category === "DUOLINGO" || category === "TOEFL"
+      : // Every category: same menu as PTE, DUOLINGO, TOEFL
+      // category === "PTE" || category === "DUOLINGO" || category === "TOEFL"
+      category
       ? [
           {
             name: "Dashboard",

@@ -260,7 +260,7 @@ const CoursesPage = () => {
         <div className="sticky top-0 bg-white border-b border-neutral-200 shadow-soft">
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between py-4">
-              <div className="flex gap-3 overflow-x-auto pb-2 md:pb-0 hide-scrollbar">
+              <div className="flex flex-wrap gap-3">
                 {category?.map(({ name }, index) => (
                   <button
                     key={index}
