@@ -75,12 +75,12 @@ const Banner = () => {
               <p className="text-orange-400 text-lg mt-4">
                 Focused courses to develop your potential to score high.
               </p>
-              <div className="flex gap-4 mt-6">
+              <div className="flex flex-wrap gap-4 mt-6">
                 {category?.map(({ name }, index) => (
                   <button
                     key={index}
                     onClick={() => handleCategory(name)}
-                    className="bg-orange-400 hover:bg-orange-600 font-bold text-white px-6 py-2 rounded-xl shadow-soft hover:shadow-hover transform hover:-translate-y-0.5 transition-all duration-300"
+                    className="bg-orange-400 hover:bg-orange-600 font-bold text-white px-6 py-2 rounded-xl whitespace-nowrap shadow-soft hover:shadow-hover transform hover:-translate-y-0.5 transition-all duration-300"
                   >
                     {name}
                   </button>

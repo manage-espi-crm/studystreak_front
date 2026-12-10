@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import moment from "moment";
 import Loading from "../../../UI/Loading";
-import ScoreCard from "./ScoreCard/ScoreCard";
+// import ScoreCard from "./ScoreCard/ScoreCard";
 import TcyScoreCard from "./TcyScoreCard/TcyScoreCard";
 import DSSidebar from "../DSSideBar/DSSideBar";
 import NextLesson from "./NextLesson/NextLesson";
@@ -49,6 +49,7 @@ const Dashboard = () => {
   });
   const [lesson, setLesson] = useState([]);
   const [studentID, setStudentID] = useState(0);
+  const [studentName, setStudentName] = useState("");
   const [batchData, setBatchData] = useState([]);
   const [isDataLoading, setIsDataLoading] = useState(true);
   const [isCoursesLoading, setIsCoursesLoading] = useState(true);
@@ -137,7 +138,9 @@ const Dashboard = () => {
             onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
           },
         ]
-      : category === "PTE" || category === "DUOLINGO" || category === "TOEFL"
+      : // Every category shows the same tiles as PTE, DUOLINGO, TOEFL
+      // category === "PTE" || category === "DUOLINGO" || category === "TOEFL"
+      category
       ? [
           {
             name: "Practice Exam",
@@ -341,6 +344,7 @@ const Dashboard = () => {
             full_length_test_count: totalFullLengthTests - givenFLTCount,
           });
           setStudentID(data?.student_details?.student_id);
+          setStudentName(data?.student_details?.student_full_name || "");
         }),
       ]);
       setIsDataLoading(false);
@@ -463,7 +467,12 @@ const Dashboard = () => {
                     <div className="col-xl-8 col-lg-8">
                       <div className="blog__details__content__wraper">
                         <div className="course__details__heading">
-                          <h3>Welcome, {userData?.username}</h3>
+                          <h3>
+                            Welcome,{" "}
+                            {studentName
+                              ? `${studentName} (${userData?.username})`
+                              : userData?.username}
+                          </h3>
                         </div>
                         {studentBatch?.some((batch) => batch?.batch_name) && (
                           <h5>
@@ -483,10 +492,13 @@ const Dashboard = () => {
                               ))}
                           </h5>
                         )}
-                        {(category === "IELTS" || category === "GENERAL") && (
+                        {/* Every category: latest TCY exam card */}
+                        {/* {(category === "IELTS" || category === "GENERAL") && ( */}
+                        {category && (
                           <div className="online__course__wrap mt-0">
                             <div className="row instructor__slider__active row__custom__class">
                               {/* IELTS: latest Practice Test / Full Length Test cards hidden */}
+                              {/* GENERAL score card replaced by the TCY card
                               {category === "GENERAL" && (
                                 <ScoreCard course={category} />
                               )}
@@ -500,7 +512,7 @@ const Dashboard = () => {
                           category === "DUOLINGO" ||
                           category === "TOEFL") && (
                           <div className="online__course__wrap mt-0">
-                            <div className="row instructor__slider__active row__custom__class">
+                            <div className="row instructor__slider__active row__custom__class"> */}
                               <TcyScoreCard category={category} />
                             </div>
                           </div>
@@ -523,10 +535,11 @@ const Dashboard = () => {
                                           color="black"
                                         />
                                         <h2 className="mt-2">
-                                          {category === "IELTS" ||
+                                          {/* {category === "IELTS" ||
                                           category === "PTE" ||
                                           category === "DUOLINGO" ||
-                                          category === "TOEFL"
+                                          category === "TOEFL" */}
+                                          {category
                                             ? "Diagnostic Test"
                                             : "English Diagnostic Test"}
                                         </h2>
@@ -704,12 +717,13 @@ const Dashboard = () => {
                       <LeaderBoard studentID={studentID} />
                       <UpcomingRegularLiveClass />
                       <NextLesson />
-                      {(category === "IELTS" ||
+                      {/* {(category === "IELTS" ||
                         category === "PTE" ||
                         category === "DUOLINGO" ||
                         category === "TOEFL") && (
                         <SpeakingSlots />
-                      )}
+                      )} */}
+                      {category && <SpeakingSlots />}
                       <UpcomingLiveClasses />
                     </div>
                   </div>

@@ -38,6 +38,7 @@ const DSSidebar = () => {
   });
   const [givenPTCount, setGivenPTCount] = useState(0);
   const [givenFLTCount, setGivenFLTCount] = useState(0);
+  const [studentName, setStudentName] = useState("");
 
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [showMobileNavBtn, setShowMobileNavBtn] = useState(true);
@@ -164,7 +165,9 @@ const DSSidebar = () => {
             link: "/logout",
           },
         ]
-      : category === "PTE" || category === "DUOLINGO" || category === "TOEFL"
+      : // Every category: same menu as PTE, DUOLINGO, TOEFL
+      // category === "PTE" || category === "DUOLINGO" || category === "TOEFL"
+      category
       ? [
           {
             name: "Dashboard",
@@ -372,6 +375,7 @@ const DSSidebar = () => {
 
           setGivenPTCount(givenPTCount);
           setGivenFLTCount(givenFLTCount);
+          setStudentName(data?.student_details?.student_full_name || "");
 
           const totalPracticeTests = data?.package_details?.reduce(
             (sum, pkg) => sum + pkg.practice_test_count,
@@ -453,7 +457,13 @@ const DSSidebar = () => {
     >
       <div className="dashboard__inner sticky-top">
         <div className="dashboard__nav__title">
-          <h6>Welcome, {userData?.username}</h6>
+          {/* Name with email; email only when no name is saved */}
+          <h6>
+            Welcome,{" "}
+            {studentName
+              ? `${studentName} (${userData?.username})`
+              : userData?.username}
+          </h6>
           {showMobileNavBtn && (
             <button
               className="mobile-aside-button"
