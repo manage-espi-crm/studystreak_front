@@ -1,0 +1,437 @@
+import React, { useReducer, useState } from "react";
+import { toast } from "react-toastify";
+import { useSelector } from "react-redux";
+import { Spinner } from "react-bootstrap";
+import ajaxCall from "../../../helpers/ajaxCall";
+import SingleSelection from "../../UI/SingleSelect";
+import {
+  GAP_OPTIONS,
+  LENGTH_OPTIONS,
+  WEEKDAY_OPTIONS,
+  authHeaders,
+  formatApiErrors,
+  initialSlotData,
+  validateSlot,
+} from "./slotConstants";
+
+const selectStyle = {
+  width: "100%",
+  background: "transparent",
+  borderRadius: "6px",
+  lineHeight: "23px",
+  padding: "10px 20px",
+  fontSize: "14px",
+  color: "var(--contentColor)",
+  marginBottom: "15px",
+};
+
+const checkboxStyle = {
+  width: "18px",
+  height: "18px",
+  margin: 0,
+  cursor: "pointer",
+  accentColor: "#01579b",
+};
+
+const initialSubmit = { isError: false, errMsg: null, isSubmitting: false };
+
+const reducerSlot = (state, action) => {
+  switch (action.type) {
+    case "reset":
+      return action.payload || initialSlotData;
+    default:
+      return { ...state, [action.type]: action.value };
+  }
+};
+
+// API row -> form values (live_class_type comes back as {id, name})
+const toFormData = (slot) => ({
+  title: slot.title || "",
+  live_class_type: slot.live_class_type?.id ?? "",
+  start_date: slot.start_date || "",
+  end_date: slot.end_date || "",
+  start_time: slot.start_time || "",
+  end_time: slot.end_time || "",
+  length: slot.length ?? 60,
+  gap: slot.gap ?? 0,
+  available_days: slot.available_days || [],
+  breaks: (slot.breaks || []).map((item) => ({ ...item })),
+  is_active: slot.is_active ?? true,
+});
+
+// Create (no `slot`) or edit (`slot` = row from /api/slots/) a teacher's slot.
+const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
+  const isEdit = Boolean(slot?.id);
+  const [slotData, dispatchSlot] = useReducer(
+    reducerSlot,
+    isEdit ? toFormData(slot) : initialSlotData
+  );
+  const [formStatus, setFormStatus] = useState(initialSubmit);
+  const authData = useSelector((state) => state.authStore);
+
+  const lengthOptions = LENGTH_OPTIONS.includes(Number(slotData.length))
+    ? LENGTH_OPTIONS
+    : [...LENGTH_OPTIONS, Number(slotData.length)].sort((a, b) => a - b);
+  const gapOptions = GAP_OPTIONS.includes(Number(slotData.gap))
+    ? GAP_OPTIONS
+    : [...GAP_OPTIONS, Number(slotData.gap)].sort((a, b) => a - b);
+
+  const setFormError = (errMsg) => {
+    setFormStatus({ isError: true, errMsg, isSubmitting: false });
+  };
+
+  const toggleDay = (dayValue) => {
+    dispatchSlot({
+      type: "available_days",
+      value: slotData.available_days.includes(dayValue)
+        ? slotData.available_days.filter((day) => day !== dayValue)
+        : [...slotData.available_days, dayValue],
+    });
+  };
+
+  const addBreak = () => {
+    dispatchSlot({
+      type: "breaks",
+      value: [...slotData.breaks, { start: "", end: "" }],
+    });
+  };
+
+  const updateBreak = (index, key, value) => {
+    dispatchSlot({
+      type: "breaks",
+      value: slotData.breaks.map((item, i) =>
+        i === index ? { ...item, [key]: value } : item
+      ),
+    });
+  };
+
+  const removeBreak = (index) => {
+    dispatchSlot({
+      type: "breaks",
+      value: slotData.breaks.filter((_, i) => i !== index),
+    });
+  };
+
+  const saveSlot = async (e) => {
+    e.preventDefault();
+    const errMsg = validateSlot(slotData);
+    if (errMsg) {
+      setFormError(errMsg);
+      return;
+    }
+    setFormStatus({ isError: false, errMsg: null, isSubmitting: true });
+
+    const payload = {
+      ...slotData,
+      title: slotData.title.trim(),
+      length: Number(slotData.length),
+      gap: Number(slotData.gap),
+    };
+
+    const response = await ajaxCall(
+      isEdit ? `/slots/${slot.id}/` : "/slots/",
+      {
+        headers: authHeaders(authData?.accessToken),
+        method: isEdit ? "PATCH" : "POST",
+        body: JSON.stringify(payload),
+      },
+      8000
+    );
+
+    if (response?.status === 200 || response?.status === 201) {
+      setFormStatus(initialSubmit);
+      if (isEdit) {
+        toast.success("Slot Updated Successfully");
+        onSaved?.();
+        onClose?.();
+      } else {
+        toast.success("Slot Created Successfully");
+        dispatchSlot({ type: "reset" });
+        setActiveTab?.("View Slots");
+      }
+    } else if (response?.status === 400) {
+      setFormError(formatApiErrors(response.data));
+    } else {
+      setFormError("Some Problem Occurred. Please try again.");
+    }
+  };
+
+  return (
+    <div className="row">
+      <div className="col-xl-12">
+        <div className="row">
+          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+            <div className="dashboard__form__wraper">
+              <div className="dashboard__form__input">
+                <label>Title</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Morning Speaking Slot"
+                  maxLength={255}
+                  value={slotData.title}
+                  onChange={(e) =>
+                    dispatchSlot({ type: "title", value: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+          </div>
+          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+            <div className="dashboard__select__heading">
+              <span>Live Class Type</span>
+            </div>
+            <div className="dashboard__selector">
+              <SingleSelection
+                value={slotData.live_class_type}
+                onChange={(val) =>
+                  dispatchSlot({ type: "live_class_type", value: val })
+                }
+                isSearch={true}
+                url="/live_class_type_list_view/"
+                objKey={["name"]}
+              />
+            </div>
+          </div>
+          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+            <div className="dashboard__form__wraper">
+              <div className="dashboard__form__input">
+                <label>Start Date</label>
+                <input
+                  type="date"
+                  value={slotData.start_date}
+                  onChange={(e) =>
+                    dispatchSlot({ type: "start_date", value: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+          </div>
+          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+            <div className="dashboard__form__wraper">
+              <div className="dashboard__form__input">
+                <label>End Date</label>
+                <input
+                  type="date"
+                  min={slotData.start_date || undefined}
+                  value={slotData.end_date}
+                  onChange={(e) =>
+                    dispatchSlot({ type: "end_date", value: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+          </div>
+          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+            <div className="dashboard__form__wraper">
+              <div className="dashboard__form__input">
+                <label>Start Time</label>
+                <input
+                  type="time"
+                  value={slotData.start_time}
+                  onChange={(e) =>
+                    dispatchSlot({ type: "start_time", value: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+          </div>
+          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+            <div className="dashboard__form__wraper">
+              <div className="dashboard__form__input">
+                <label>End Time</label>
+                <input
+                  type="time"
+                  value={slotData.end_time}
+                  onChange={(e) =>
+                    dispatchSlot({ type: "end_time", value: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+          </div>
+          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+            <div className="dashboard__form__wraper">
+              <div className="dashboard__form__input">
+                <label>Slot Length</label>
+                <select
+                  style={selectStyle}
+                  value={slotData.length}
+                  onChange={(e) =>
+                    dispatchSlot({ type: "length", value: e.target.value })
+                  }
+                >
+                  {lengthOptions.map((minutes) => (
+                    <option key={minutes} value={minutes}>
+                      {minutes} min
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+            <div className="dashboard__form__wraper">
+              <div className="dashboard__form__input">
+                <label>Gap Between Slots</label>
+                <select
+                  style={selectStyle}
+                  value={slotData.gap}
+                  onChange={(e) =>
+                    dispatchSlot({ type: "gap", value: e.target.value })
+                  }
+                >
+                  {gapOptions.map((minutes) => (
+                    <option key={minutes} value={minutes}>
+                      {minutes} min
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+          <div className="col-xl-12">
+            <div className="dashboard__form__wraper">
+              <div className="dashboard__form__input">
+                <label>Available Days</label>
+                <div
+                  className="d-flex"
+                  style={{
+                    gap: "10px",
+                    flexWrap: "nowrap",
+                    overflowX: "auto",
+                    marginBottom: "15px",
+                  }}
+                >
+                  {WEEKDAY_OPTIONS.map((day) => (
+                    <label
+                      key={day.value}
+                      className="d-flex align-items-center mb-0"
+                      style={{
+                        fontWeight: "normal",
+                        gap: "4px",
+                        cursor: "pointer",
+                        flexShrink: 0,
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={slotData.available_days.includes(day.value)}
+                        onChange={() => toggleDay(day.value)}
+                        style={checkboxStyle}
+                      />
+                      <span style={{ lineHeight: "18px" }}>{day.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="col-xl-12">
+            <div className="dashboard__form__wraper">
+              <div className="dashboard__form__input">
+                <div className="d-flex justify-content-between align-items-center mb-2">
+                  <label className="mb-0">Breaks</label>
+                  <button
+                    type="button"
+                    className="dashboard__small__btn__2"
+                    onClick={addBreak}
+                  >
+                    + Add Break
+                  </button>
+                </div>
+                {slotData.breaks.length === 0 && (
+                  <small className="text-muted d-block mb-3">
+                    No breaks. Slots run continuously between Start Time and
+                    End Time.
+                  </small>
+                )}
+                {slotData.breaks.map((item, index) => (
+                  <div
+                    key={index}
+                    className="d-flex align-items-center"
+                    style={{ gap: "10px" }}
+                  >
+                    <input
+                      type="time"
+                      value={item.start}
+                      onChange={(e) =>
+                        updateBreak(index, "start", e.target.value)
+                      }
+                    />
+                    <span className="mb-3">to</span>
+                    <input
+                      type="time"
+                      value={item.end}
+                      onChange={(e) => updateBreak(index, "end", e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-outline-danger btn-sm mb-3"
+                      onClick={() => removeBreak(index)}
+                      title="Remove break"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="col-xl-12">
+            <label
+              className="d-flex align-items-center mb-0"
+              style={{ gap: "6px", cursor: "pointer", width: "fit-content" }}
+            >
+              <input
+                type="checkbox"
+                checked={slotData.is_active}
+                onChange={(e) =>
+                  dispatchSlot({ type: "is_active", value: e.target.checked })
+                }
+                style={checkboxStyle}
+              />
+              <span>Active</span>
+            </label>
+          </div>
+          <div className="col-xl-12">
+            {formStatus.isError && (
+              <div
+                className={`text-danger mt-4 mb-2 ${
+                  isEdit ? "text-end" : "text-center"
+                }`}
+              >
+                {formStatus.errMsg}
+              </div>
+            )}
+            <div
+              className={
+                isEdit
+                  ? "d-flex justify-content-end align-items-center gap-2 mt-4"
+                  : "dashboard__form__button text-center mt-4"
+              }
+            >
+              {formStatus.isSubmitting ? (
+                <Spinner animation="border" style={{ color: "#01579b" }} />
+              ) : isEdit ? (
+                <>
+                  <button className="btn btn-success" onClick={saveSlot}>
+                    Save
+                  </button>
+                  <button className="btn btn-danger" onClick={onClose}>
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <button className="default__button" onClick={saveSlot}>
+                  Create Slot
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SlotForm;

@@ -15,13 +15,18 @@ import {
 import MuiDrawer from "@mui/material/Drawer";
 import MuiAppBar from "@mui/material/AppBar";
 import NavBar from "../../../NavBar/NavBar";
-import { CassetteTape, LogOut } from "lucide-react";
+import { CalendarClock, CassetteTape, LogOut } from "lucide-react";
 
 const menuList = [
   {
     name: "Live Class",
     icon: <CassetteTape />,
     link: "/tutor-liveClass",
+  },
+  {
+    name: "Slots",
+    icon: <CalendarClock />,
+    link: "/tutor-slots",
   },
   {
     name: "Logout",

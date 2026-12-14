@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { CassetteTape, LogOut } from "lucide-react";
+import { CalendarClock, CassetteTape, LogOut } from "lucide-react";
 import { useCheckAuth } from "../../../../hooks/useCheckAuth";
 
 const menuList = [
@@ -8,6 +8,11 @@ const menuList = [
     name: "Live Class",
     icon: <CassetteTape />,
     link: "/tutor-liveClass",
+  },
+  {
+    name: "Slots",
+    icon: <CalendarClock />,
+    link: "/tutor-slots",
   },
   {
     name: "Logout",

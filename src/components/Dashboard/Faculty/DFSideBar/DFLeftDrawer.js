@@ -15,9 +15,14 @@ import {
 import MuiDrawer from "@mui/material/Drawer";
 import MuiAppBar from "@mui/material/AppBar";
 import NavBar from "../../../NavBar/NavBar";
-import { LogOut } from "lucide-react";
+import { CalendarClock, LogOut } from "lucide-react";
 
 const menuList = [
+  {
+    name: "Slots",
+    icon: <CalendarClock />,
+    link: "/faculty-slots",
+  },
   {
     name: "Logout",
     icon: <LogOut />,

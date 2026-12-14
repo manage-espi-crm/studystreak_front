@@ -32,7 +32,8 @@ const ajaxCall = async (
     const baseUrl = process.env.REACT_APP_API_BASE_URL
     const response = await fetch(`${baseUrl}${url}`, fetchObj);
     clearTimeout(id);
-    const data = await response.json();
+    // 204 No Content (e.g. DELETE) has no body to parse.
+    const data = response.status === 204 ? null : await response.json();
 
     const result = {
       status: response.status,

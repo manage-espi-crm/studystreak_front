@@ -1,9 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import { CalendarClock, LogOut } from "lucide-react";
 import { useCheckAuth } from "../../../../hooks/useCheckAuth";
 
 const menuList = [
+  {
+    name: "Slots",
+    icon: <CalendarClock />,
+    link: "/faculty-slots",
+  },
   {
     name: "Logout",
     icon: <LogOut />,
