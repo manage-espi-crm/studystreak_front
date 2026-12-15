@@ -52,18 +52,11 @@ const Pill = ({ children }) => (
   </span>
 );
 
-const STATUS_FILTERS = [
-  { value: "", label: "All" },
-  { value: "true", label: "Active" },
-  { value: "false", label: "Inactive" },
-];
-
 // Teachers (readOnly=false) manage their own slots; admins (readOnly) only view all slots.
 const ViewSlots = ({ activeTab, readOnly = false }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [slotList, setSlotList] = useState([]);
   const [refresh, setRefresh] = useState(false);
-  const [statusFilter, setStatusFilter] = useState("");
   const [editSlot, setEditSlot] = useState(null);
   const [viewSlot, setViewSlot] = useState(null);
   const [deleteSlot, setDeleteSlot] = useState(null);
@@ -81,9 +74,8 @@ const ViewSlots = ({ activeTab, readOnly = false }) => {
         let page = 1;
         let hasNext = true;
         while (hasNext) {
-          const status = statusFilter ? `&is_active=${statusFilter}` : "";
           const response = await ajaxCall(
-            `/slots/?page=${page}&page_size=100${status}`,
+            `/slots/?page=${page}&page_size=100`,
             { headers: authHeaders(authData?.accessToken), method: "GET" },
             8000,
           );
@@ -98,7 +90,7 @@ const ViewSlots = ({ activeTab, readOnly = false }) => {
       }
     };
     fetchSlots();
-  }, [activeTab, refresh, statusFilter, authData?.accessToken]);
+  }, [activeTab, refresh, authData?.accessToken]);
 
   const confirmDelete = async () => {
     setIsDeleting(true);
@@ -241,22 +233,6 @@ const ViewSlots = ({ activeTab, readOnly = false }) => {
 
   return (
     <>
-      <div className="col-xl-3 col-lg-4 col-md-6 col-12 mb-3">
-        <div className="dashboard__select__heading">
-          <span>Status</span>
-        </div>
-        <select
-          className="form-select"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-        >
-          {STATUS_FILTERS.map((option) => (
-            <option key={option.label} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </div>
       {isLoading ? (
         <Loading />
       ) : slotList.length > 0 ? (
