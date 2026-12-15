@@ -33,6 +33,12 @@ const checkboxStyle = {
   accentColor: "#01579b",
 };
 
+const RequiredMark = () => (
+  <span className="text-danger" style={{ display: "inline" }}>
+    *
+  </span>
+);
+
 const initialSubmit = { isError: false, errMsg: null, isSubmitting: false };
 
 const reducerSlot = (state, action) => {
@@ -64,7 +70,7 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
   const isEdit = Boolean(slot?.id);
   const [slotData, dispatchSlot] = useReducer(
     reducerSlot,
-    isEdit ? toFormData(slot) : initialSlotData
+    isEdit ? toFormData(slot) : initialSlotData,
   );
   const [formStatus, setFormStatus] = useState(initialSubmit);
   const authData = useSelector((state) => state.authStore);
@@ -100,7 +106,7 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
     dispatchSlot({
       type: "breaks",
       value: slotData.breaks.map((item, i) =>
-        i === index ? { ...item, [key]: value } : item
+        i === index ? { ...item, [key]: value } : item,
       ),
     });
   };
@@ -135,7 +141,7 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
         method: isEdit ? "PATCH" : "POST",
         body: JSON.stringify(payload),
       },
-      8000
+      8000,
     );
 
     if (response?.status === 200 || response?.status === 201) {
@@ -163,7 +169,9 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
           <div className="col-xl-6 col-lg-6 col-md-6 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
-                <label>Title</label>
+                <label>
+                  Title <RequiredMark />
+                </label>
                 <input
                   type="text"
                   placeholder="e.g. Morning Speaking Slot"
@@ -178,7 +186,9 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
           </div>
           <div className="col-xl-6 col-lg-6 col-md-6 col-12">
             <div className="dashboard__select__heading">
-              <span>Live Class Type</span>
+              <span>
+                Live Class Type <RequiredMark />
+              </span>
             </div>
             <div className="dashboard__selector">
               <SingleSelection
@@ -195,7 +205,9 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
           <div className="col-xl-6 col-lg-6 col-md-6 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
-                <label>Start Date</label>
+                <label>
+                  Start Date <RequiredMark />
+                </label>
                 <input
                   type="date"
                   value={slotData.start_date}
@@ -209,7 +221,9 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
           <div className="col-xl-6 col-lg-6 col-md-6 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
-                <label>End Date</label>
+                <label>
+                  End Date <RequiredMark />
+                </label>
                 <input
                   type="date"
                   min={slotData.start_date || undefined}
@@ -224,7 +238,9 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
           <div className="col-xl-6 col-lg-6 col-md-6 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
-                <label>Start Time</label>
+                <label>
+                  Start Time <RequiredMark />
+                </label>
                 <input
                   type="time"
                   value={slotData.start_time}
@@ -238,7 +254,9 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
           <div className="col-xl-6 col-lg-6 col-md-6 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
-                <label>End Time</label>
+                <label>
+                  End Time <RequiredMark />
+                </label>
                 <input
                   type="time"
                   value={slotData.end_time}
@@ -252,7 +270,9 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
           <div className="col-xl-6 col-lg-6 col-md-6 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
-                <label>Slot Length</label>
+                <label>
+                  Slot Length <RequiredMark />
+                </label>
                 <select
                   style={selectStyle}
                   value={slotData.length}
@@ -292,7 +312,9 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
           <div className="col-xl-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
-                <label>Available Days</label>
+                <label>
+                  Available Days <RequiredMark />
+                </label>
                 <div
                   className="d-flex"
                   style={{
@@ -341,8 +363,7 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
                 </div>
                 {slotData.breaks.length === 0 && (
                   <small className="text-muted d-block mb-3">
-                    No breaks. Slots run continuously between Start Time and
-                    End Time.
+                    No breaks. Slots run continuously between Start Time and End Time.
                   </small>
                 )}
                 {slotData.breaks.map((item, index) => (
@@ -362,7 +383,9 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
                     <input
                       type="time"
                       value={item.end}
-                      onChange={(e) => updateBreak(index, "end", e.target.value)}
+                      onChange={(e) =>
+                        updateBreak(index, "end", e.target.value)
+                      }
                     />
                     <button
                       type="button"
