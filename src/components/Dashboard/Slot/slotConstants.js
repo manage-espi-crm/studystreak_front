@@ -23,7 +23,7 @@ export const initialSlotData = {
   end_date: "",
   start_time: "",
   end_time: "",
-  length: 60,
+  length: 45,
   gap: 0,
   available_days: [],
   breaks: [],

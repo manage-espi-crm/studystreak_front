@@ -102,7 +102,7 @@ const SlotDayView = ({ slot }) => {
         <div className="text-danger text-center py-3">{errMsg}</div>
       ) : !date ? null : !isAvailableDay ? (
         <div className="text-muted text-center py-3">
-          Not an available day ({availableDays}).
+          available day ({availableDays}).
         </div>
       ) : sessions.length === 0 ? (
         <div className="text-muted text-center py-3">No slots on this day.</div>
