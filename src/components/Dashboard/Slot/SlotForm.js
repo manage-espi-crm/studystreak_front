@@ -2,6 +2,7 @@ import React, { useReducer, useState } from "react";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 import { Spinner } from "react-bootstrap";
+import { Trash2 } from "lucide-react";
 import ajaxCall from "../../../helpers/ajaxCall";
 import SingleSelection from "../../UI/SingleSelect";
 import {
@@ -25,13 +26,13 @@ const selectStyle = {
   marginBottom: "15px",
 };
 
-const checkboxStyle = {
-  width: "18px",
-  height: "18px",
-  margin: 0,
-  cursor: "pointer",
-  accentColor: "#01579b",
-};
+const ALL_DAYS = WEEKDAY_OPTIONS.map((day) => day.value);
+
+const DAY_PRESETS = [
+  { label: "Select All", days: ALL_DAYS },
+  { label: "Weekdays", days: ALL_DAYS.slice(0, 5) },
+  { label: "Clear", days: [] },
+];
 
 const RequiredMark = () => (
   <span className="text-danger" style={{ display: "inline" }}>
@@ -202,7 +203,7 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
               />
             </div>
           </div>
-          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+          <div className="col-xl-3 col-lg-3 col-md-3 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
                 <label>
@@ -218,7 +219,7 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
               </div>
             </div>
           </div>
-          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+          <div className="col-xl-3 col-lg-3 col-md-3 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
                 <label>
@@ -235,7 +236,7 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
               </div>
             </div>
           </div>
-          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+          <div className="col-xl-3 col-lg-3 col-md-3 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
                 <label>
@@ -251,7 +252,7 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
               </div>
             </div>
           </div>
-          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+          <div className="col-xl-3 col-lg-3 col-md-3 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
                 <label>
@@ -267,11 +268,11 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
               </div>
             </div>
           </div>
-          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+          <div className="col-xl-4 col-lg-4 col-md-4 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
                 <label>
-                  Slot Length <RequiredMark />
+                  Length <RequiredMark />
                 </label>
                 <select
                   style={selectStyle}
@@ -289,10 +290,10 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
               </div>
             </div>
           </div>
-          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+          <div className="col-xl-4 col-lg-4 col-md-4 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
-                <label>Gap Between Slots</label>
+                <label>Gap</label>
                 <select
                   style={selectStyle}
                   value={slotData.gap}
@@ -309,41 +310,82 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
               </div>
             </div>
           </div>
-          <div className="col-xl-12">
+          <div className="col-xl-4 col-lg-4 col-md-4 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
                 <label>
-                  Available Days <RequiredMark />
+                  Status <RequiredMark />
                 </label>
-                <div
-                  className="d-flex"
-                  style={{
-                    gap: "10px",
-                    flexWrap: "nowrap",
-                    overflowX: "auto",
-                    marginBottom: "15px",
-                  }}
+                <select
+                  style={selectStyle}
+                  value={slotData.is_active ? "true" : "false"}
+                  onChange={(e) =>
+                    dispatchSlot({
+                      type: "is_active",
+                      value: e.target.value === "true",
+                    })
+                  }
                 >
-                  {WEEKDAY_OPTIONS.map((day) => (
-                    <label
-                      key={day.value}
-                      className="d-flex align-items-center mb-0"
-                      style={{
-                        fontWeight: "normal",
-                        gap: "4px",
-                        cursor: "pointer",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={slotData.available_days.includes(day.value)}
-                        onChange={() => toggleDay(day.value)}
-                        style={checkboxStyle}
-                      />
-                      <span style={{ lineHeight: "18px" }}>{day.label}</span>
-                    </label>
-                  ))}
+                  <option value="true">Active</option>
+                  <option value="false">Inactive</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div className="col-xl-12">
+            <div className="dashboard__form__wraper">
+              <div className="dashboard__form__input">
+                <div className="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                  <label className="mb-0">
+                    Available Days <RequiredMark />
+                  </label>
+                  <div className="d-flex gap-2">
+                    {DAY_PRESETS.map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        className="btn btn-link btn-sm p-0 text-decoration-none"
+                        style={{ color: "#01579b", fontSize: "13px" }}
+                        onClick={() =>
+                          dispatchSlot({
+                            type: "available_days",
+                            value: preset.days,
+                          })
+                        }
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div
+                  className="d-flex flex-wrap"
+                  style={{ gap: "8px", marginBottom: "15px" }}
+                >
+                  {WEEKDAY_OPTIONS.map((day) => {
+                    const selected = slotData.available_days.includes(
+                      day.value,
+                    );
+                    return (
+                      <button
+                        key={day.value}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => toggleDay(day.value)}
+                        style={{
+                          padding: "6px 16px",
+                          borderRadius: "20px",
+                          border: "1px solid #01579b",
+                          background: selected ? "#01579b" : "transparent",
+                          color: selected ? "#fff" : "#01579b",
+                          fontSize: "13px",
+                          cursor: "pointer",
+                        }}
+                      >
+                        {day.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -352,7 +394,15 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
                 <div className="d-flex justify-content-between align-items-center mb-2">
-                  <label className="mb-0">Breaks</label>
+                  <div>
+                    <label className="mb-0">Breaks</label>
+                    {slotData.breaks.length === 0 && (
+                      <small className="text-muted d-block">
+                        No breaks. Slots run continuously between Start Time and
+                        End Time.
+                      </small>
+                    )}
+                  </div>
                   <button
                     type="button"
                     className="dashboard__small__btn__2"
@@ -361,60 +411,56 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
                     + Add Break
                   </button>
                 </div>
-                {slotData.breaks.length === 0 && (
-                  <small className="text-muted d-block mb-3">
-                    No breaks. Slots run continuously between Start Time and End Time.
-                  </small>
-                )}
-                {slotData.breaks.map((item, index) => (
-                  <div
-                    key={index}
-                    className="d-flex align-items-center"
-                    style={{ gap: "10px" }}
-                  >
-                    <input
-                      type="time"
-                      value={item.start}
-                      onChange={(e) =>
-                        updateBreak(index, "start", e.target.value)
-                      }
-                    />
-                    <span className="mb-3">to</span>
-                    <input
-                      type="time"
-                      value={item.end}
-                      onChange={(e) =>
-                        updateBreak(index, "end", e.target.value)
-                      }
-                    />
-                    <button
-                      type="button"
-                      className="btn btn-outline-danger btn-sm mb-3"
-                      onClick={() => removeBreak(index)}
-                      title="Remove break"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ))}
+                <div className="row g-3" style={{ marginBottom: "15px" }}>
+                  {slotData.breaks.map((item, index) => (
+                    <div key={index} className="col-md-6 col-12">
+                      <div
+                        className="d-flex align-items-center border rounded p-2"
+                        style={{ gap: "10px" }}
+                      >
+                        <input
+                          type="time"
+                          value={item.start}
+                          style={{ flex: 1, marginBottom: 0 }}
+                          onChange={(e) =>
+                            updateBreak(index, "start", e.target.value)
+                          }
+                        />
+                        <span className="text-muted">to</span>
+                        <input
+                          type="time"
+                          value={item.end}
+                          style={{ flex: 1, marginBottom: 0 }}
+                          onChange={(e) =>
+                            updateBreak(index, "end", e.target.value)
+                          }
+                        />
+                        <button
+                          type="button"
+                          title="Remove break"
+                          aria-label="Remove break"
+                          onClick={() => removeBreak(index)}
+                          className="d-inline-flex align-items-center justify-content-center"
+                          style={{
+                            width: "32px",
+                            height: "32px",
+                            flexShrink: 0,
+                            border: "none",
+                            borderRadius: "8px",
+                            color: "#c62828",
+                            background: "#ffebee",
+                            cursor: "pointer",
+                            padding: 0,
+                          }}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-          <div className="col-xl-12">
-            <label
-              className="d-flex align-items-center mb-0"
-              style={{ gap: "6px", cursor: "pointer", width: "fit-content" }}
-            >
-              <input
-                type="checkbox"
-                checked={slotData.is_active}
-                onChange={(e) =>
-                  dispatchSlot({ type: "is_active", value: e.target.checked })
-                }
-                style={checkboxStyle}
-              />
-              <span>Active</span>
-            </label>
           </div>
           <div className="col-xl-12">
             {formStatus.isError && (
