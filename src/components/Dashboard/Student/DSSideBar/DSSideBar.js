@@ -5,21 +5,17 @@ import { openTcyPage } from "../../../../helpers/tcy";
 import { useCheckAuth } from "../../../../hooks/useCheckAuth";
 import NoticeBoard from "../Dashboard/NoticeBoard/NoticeBoard";
 import {
-  BookCheck,
   BookCopy,
   LayoutPanelLeft,
   LogOut,
   NotebookPen,
   NotepadTextDashed,
-  Pencil,
-  Scroll,
   Settings,
   UserPen,
   WalletCards,
   BookMarked,
   ClipboardList,
   CirclePlay,
-  FolderOpen,
   Video,
 } from "lucide-react";
 
@@ -27,6 +23,7 @@ const DSSidebar = () => {
   const location = useLocation().pathname;
   const category = JSON.parse(localStorage.getItem("course"))?.course_category;
   const hasTcyCourse = JSON.parse(localStorage.getItem("course"))?.has_tcy_course;
+  const selfStudyOnly = JSON.parse(localStorage.getItem("course"))?.self_study_only;
   const { logoutUser } = useCheckAuth();
 
   const [count, setCount] = useState({
@@ -48,304 +45,71 @@ const DSSidebar = () => {
     logoutUser();
   };
 
-  const menuList =
-    category === "IELTS" || count?.count === 0
-      ? [
-          {
-            name: "Dashboard",
-            icon: <LayoutPanelLeft />,
-            link: "/studentDashboard",
-          },
-          {
-            name: "My Profile",
-            icon: <UserPen />,
-            link: "/studentProfile",
-          },
-          {
-            name: "My Course",
-            icon: <BookCopy />,
-            link: "/studentMyCourse",
-          },
-          // Practice Exam disabled for a student without an IELTS TCY course
-          ...(category === "IELTS"
-            ? [
-                {
-                  name: "Practice Exam",
-                  icon: <NotebookPen />,
-                  disabled: !hasTcyCourse,
-                  onClick: () =>
-                    openTcyPage(category, "/tcypracticetestview/"),
-                },
-              ]
-            : []),
-          {
-            name: "Exam Reports",
-            icon: <BookMarked />,
-            disabled: !hasTcyCourse,
-            onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
-          },
-          // Below section hidden from the IELTS menu
-          /*{
-            name: "Paper Test",
-            icon: <Scroll />,
-            link: "/paperTest",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Mini Test",
-            icon: <BookCheck />,
-            link: "/mockTest",
-            state: { count: count?.count },
-          },
-          {
-            name: "Practice Test",
-            icon: <Pencil />,
-            link: "/practiceTest",
-            state: {
-              count: count?.practice_test_count,
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Full Length Test",
-            icon: <ClipboardList />,
-            link: "/fullLengthTest",
-            state: {
-              count: count?.full_length_test_count,
-              packageCount: count?.count,
-            },
-          },*/
-          {
-            name: "Diagnostic Test",
-            icon: <NotepadTextDashed />,
-            link: "/diagnosticTest",
-            state: {
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Live Classes",
-            icon: <Video />,
-            link: "/studentLiveClasses",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Recorded Classes",
-            icon: <CirclePlay />,
-            link: "/recordedClasses",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Flash Card",
-            icon: <WalletCards />,
-            link: "/flashCard",
-            state: { packageCount: count?.count },
-          },
-          // Resources hidden from the IELTS menu and Reports moved to Exam Reports
-          /*{
-            name: "Resources",
-            icon: <FolderOpen />,
-            link: "/resources",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Reports",
-            icon: <BookMarked />,
-            link: "/reports",
-          },*/
-          {
-            name: "Settings",
-            icon: <Settings />,
-            link: "/studentSettings",
-          },
-          {
-            name: "Logout",
-            icon: <LogOut />,
-            link: "/logout",
-          },
-        ]
-      : // Every category: same menu as PTE, DUOLINGO, TOEFL
-      // category === "PTE" || category === "DUOLINGO" || category === "TOEFL"
-      category
-      ? [
-          {
-            name: "Dashboard",
-            icon: <LayoutPanelLeft />,
-            link: "/studentDashboard",
-          },
-          {
-            name: "My Profile",
-            icon: <UserPen />,
-            link: "/studentProfile",
-          },
-          {
-            name: "My Course",
-            icon: <BookCopy />,
-            link: "/studentMyCourse",
-          },
-          {
-            name: "Practice Exam",
-            icon: <NotebookPen />,
-            disabled: !hasTcyCourse,
-            onClick: () => openTcyPage(category, "/tcypracticetestview/"),
-          },
-          {
-            name: "Exam Reports",
-            icon: <BookMarked />,
-            disabled: !hasTcyCourse,
-            onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
-          },
-          {
-            name: "Diagnostic Test",
-            icon: <NotepadTextDashed />,
-            link: "/diagnosticTest",
-          },
-          // PTE section items hidden from the PTE menu
-          /* {
-            name: "PTE Speaking",
-            icon: <Mic />,
-            link: "/PTE/Speaking",
-          },
-          {
-            name: "PTE Writing",
-            icon: <SquarePen />,
-            link: "/PTE/Writing",
-          },
-          {
-            name: "PTE Reading",
-            icon: <PcCase />,
-            link: "/PTE/Reading",
-          },
-          {
-            name: "PTE Listening",
-            icon: <BookHeadphones />,
-            link: "/PTE/Listening",
-          }, */
-          {
-            name: "Live Classes",
-            icon: <Video />,
-            link: "/studentLiveClasses",
-          },
-          // Resources hidden from the PTE menu
-          /* {
-            name: "Resources",
-            icon: <FolderOpen />,
-            link: "/resources",
-          }, */
-          {
-            name: "Recorded Classes",
-            icon: <CirclePlay />,
-            link: "/recordedClasses",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Flash Card",
-            icon: <WalletCards />,
-            link: "/flashCard",
-          },
-          /* {
-            name: "Reports",
-            icon: <BookMarked />,
-            link: "/PTE/Dashboard",
-          },
-          {
-            name: "Reports",
-            icon: <BookMarked />,
-            disabled: !hasTcyCourse,
-            onClick: () => openTcyPage(category, "/tcyreportsview/"),
-          }, */
-          {
-            name: "Settings",
-            icon: <Settings />,
-            link: "/studentSettings",
-          },
-          {
-            name: "Logout",
-            icon: <LogOut />,
-            link: "/logout",
-          },
-        ]
-      : [
-          {
-            name: "Dashboard",
-            icon: <LayoutPanelLeft />,
-            link: "/studentDashboard",
-          },
-          {
-            name: "My Profile",
-            icon: <UserPen />,
-            link: "/studentProfile",
-          },
-          {
-            name: "My Course",
-            icon: <BookCopy />,
-            link: "/studentMyCourse",
-          },
-          {
-            name: "Paper Test",
-            icon: <Scroll />,
-            link: "/paperTest",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Mini Test",
-            icon: <BookCheck />,
-            link: "/mockTest",
-            state: { count: count?.count },
-          },
-          {
-            name: "Practice Test",
-            icon: <Pencil />,
-            link: "/practiceTest",
-            state: {
-              count: count?.practice_test_count,
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Diagnostic Test",
-            icon: <NotepadTextDashed />,
-            link: "/diagnosticTest",
-            state: {
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Live Classes",
-            icon: <Video />,
-            link: "/studentLiveClasses",
-          },
-          {
-            name: "Recorded Classes",
-            icon: <CirclePlay />,
-            link: "/recordedClasses",
-          },
-          {
-            name: "Flash Card",
-            icon: <WalletCards />,
-            link: "/flashCard",
-          },
-          {
-            name: "Resources",
-            icon: <FolderOpen />,
-            link: "/resources",
-          },
-          {
-            name: "Reports",
-            icon: <BookMarked />,
-            link: "/reports",
-          },
-          {
-            name: "Settings",
-            icon: <Settings />,
-            link: "/studentSettings",
-          },
-          {
-            name: "Logout",
-            icon: <LogOut />,
-            link: "/logout",
-          },
-        ];
+  const menuList = [
+    {
+      name: "Dashboard",
+      icon: <LayoutPanelLeft />,
+      link: "/studentDashboard",
+    },
+    {
+      name: "My Profile",
+      icon: <UserPen />,
+      link: "/studentProfile",
+    },
+    {
+      name: "My Course",
+      icon: <BookCopy />,
+      link: "/studentMyCourse",
+    },
+    {
+      name: "Practice Exam",
+      icon: <NotebookPen />,
+      disabled: !hasTcyCourse,
+      onClick: () => openTcyPage(category, "/tcypracticetestview/"),
+    },
+    {
+      name: "Exam Reports",
+      icon: <BookMarked />,
+      disabled: !hasTcyCourse,
+      onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
+    },
+    {
+      name: "Diagnostic Test",
+      icon: <NotepadTextDashed />,
+      link: "/diagnosticTest",
+      state: { packageCount: count?.count },
+    },
+    {
+      name: "Live Classes",
+      icon: <Video />,
+      link: "/studentLiveClasses",
+      disabled: selfStudyOnly,
+      state: { packageCount: count?.count },
+    },
+    {
+      name: "Recorded Classes",
+      icon: <CirclePlay />,
+      link: "/recordedClasses",
+      disabled: selfStudyOnly,
+      state: { packageCount: count?.count },
+    },
+    {
+      name: "Flash Card",
+      icon: <WalletCards />,
+      link: "/flashCard",
+      state: { packageCount: count?.count },
+    },
+    {
+      name: "Settings",
+      icon: <Settings />,
+      link: "/studentSettings",
+    },
+    {
+      name: "Logout",
+      icon: <LogOut />,
+      link: "/logout",
+    },
+  ];
 
   useEffect(() => {
     (async () => {
@@ -482,6 +246,8 @@ const DSSidebar = () => {
                           e.preventDefault();
                           if (!item.disabled) item.onClick();
                         }
+                      : item.disabled
+                      ? (e) => e.preventDefault()
                       : item.name === "Logout"
                       ? logout
                       : () => {}

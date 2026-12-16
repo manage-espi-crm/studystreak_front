@@ -142,10 +142,6 @@ const IeltsList = () => {
             })}
           </div>
         ) : (
-          // Coming Soon shown when no course is found
-          // <div className="text-center text-lg font-semibold text-red-600">
-          //   No Courses Available !!
-          // </div>
           <div className="bg-white rounded-2xl p-6 text-center border border-neutral-200 shadow-card">
             <h2 className="text-2xl font-bold text-neutral-800 mb-2">
               Coming Soon <span className="text-primary-800">🚀</span>
