@@ -261,7 +261,11 @@ const MyCourse = () => {
                                     </div>
                                   )}
                                 </div>
-                                <div className="gridarea__list">
+                                <div
+                                  className={`gridarea__list ${
+                                    item?.total_lesson ? "" : "invisible"
+                                  }`}
+                                >
                                   <ul className="ps-0">
                                     <li>
                                       <i className="icofont-book-alt"></i>{" "}

@@ -418,7 +418,19 @@ const Dashboard = () => {
         return;
       }
 
-      const savedCourse = JSON.parse(localStorage.getItem("course"));
+      // Use the course saved in the browser only if the student still has it (not if its package was deleted)
+      const storedCourse = JSON.parse(localStorage.getItem("course"));
+      const savedCourse = courses.some(
+        (c) => c.course_category === storedCourse?.course_category
+      )
+        ? storedCourse
+        : null;
+      // Clear the saved course from the browser when the student no longer has it
+      if (!savedCourse && storedCourse) {
+        localStorage.removeItem("course");
+        window.dispatchEvent(new Event("courseChange"));
+      }
+      // const savedCourse = JSON.parse(localStorage.getItem("course"));
       if (!savedCourse && courses.length > 0) {
         const defaultCourse = withTcyFlag(courses[0], courses);
         setSelectedCourse(defaultCourse);

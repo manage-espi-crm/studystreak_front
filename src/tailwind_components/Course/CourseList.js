@@ -155,7 +155,11 @@ const CourseList = ({ selectedCategory = "", searchTerm = "" }) => {
                   <h3 className="font-semibold text-lg mb-3 text-neutral-800 group-hover:text-primary-600 transition-colors duration-300">
                     {course.Course_Title}
                   </h3>
-                  <div className="flex items-center text-sm text-neutral-800 mb-3">
+                  <div
+                    className={`flex items-center text-sm text-neutral-800 mb-3 ${
+                      course?.total_lesson ? "" : "invisible"
+                    }`}
+                  >
                     <Clock size={16} className="mr-2" />
                     <span>{formatDuration(course?.total_duration)}</span>
                     <span className="mx-2">•</span>
@@ -198,20 +202,21 @@ const CourseList = ({ selectedCategory = "", searchTerm = "" }) => {
           </div>
         ) : (
           <div className="bg-white rounded-2xl p-6 text-center border border-neutral-200 shadow-card">
-            {["GRE", "GMAT", "PTE", "DUOLINGO", "TOEFL"].includes(category) ? (
-              <div>
-                <h2 className="text-2xl font-bold text-neutral-800 mb-2">
-                  Coming Soon <span className="text-primary-800">🚀</span>
-                </h2>
-                <p className="text-neutral-800 text-lg">
-                  Exciting content is on its way! Stay tuned for updates.
-                </p>
-              </div>
-            ) : (
+            {/* Coming Soon shown for every category when no course is found */}
+            {/* {["GRE", "GMAT", "PTE", "DUOLINGO", "TOEFL"].includes(category) ? ( */}
+            <div>
+              <h2 className="text-2xl font-bold text-neutral-800 mb-2">
+                Coming Soon <span className="text-primary-800">🚀</span>
+              </h2>
+              <p className="text-neutral-800 text-lg">
+                Exciting content is on its way! Stay tuned for updates.
+              </p>
+            </div>
+            {/* ) : (
               <div className="text-center text-lg font-semibold text-red-600">
                 No Courses Available !!
               </div>
-            )}
+            )} */}
           </div>
         )}
       </div>
