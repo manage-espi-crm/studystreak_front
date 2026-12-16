@@ -34,6 +34,55 @@ const DAY_PRESETS = [
   { label: "Clear", days: [] },
 ];
 
+const headerRowStyle = {
+  display: "flex",
+  flexDirection: "row",
+  flexWrap: "wrap",
+  justifyContent: "space-between",
+  alignItems: "center",
+  gap: "6px 12px",
+  textAlign: "left",
+  marginBottom: "10px",
+};
+
+const headerLabelStyle = {
+  display: "inline-block",
+  marginBottom: 0,
+  textAlign: "left",
+};
+
+const presetRowStyle = {
+  display: "flex",
+  flexDirection: "row",
+  flexWrap: "nowrap",
+  gap: "12px",
+};
+
+const presetButtonStyle = {
+  width: "auto",
+  padding: 0,
+  background: "none",
+  border: "none",
+  color: "#01579b",
+  fontSize: "13px",
+  whiteSpace: "nowrap",
+  cursor: "pointer",
+};
+
+const breakCardStyle = {
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr) 32px",
+  gap: "8px",
+  alignItems: "center",
+};
+
+const breakTimeStyle = {
+  width: "100%",
+  minWidth: 0,
+  marginBottom: 0,
+  padding: "8px 10px",
+};
+
 const RequiredMark = () => (
   <span className="text-danger" style={{ display: "inline" }}>
     *
@@ -335,17 +384,16 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
           <div className="col-xl-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
-                <div className="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
-                  <label className="mb-0">
+                <div style={headerRowStyle}>
+                  <label style={headerLabelStyle}>
                     Available Days <RequiredMark />
                   </label>
-                  <div className="d-flex gap-2">
+                  <div style={presetRowStyle}>
                     {DAY_PRESETS.map((preset) => (
                       <button
                         key={preset.label}
                         type="button"
-                        className="btn btn-link btn-sm p-0 text-decoration-none"
-                        style={{ color: "#01579b", fontSize: "13px" }}
+                        style={presetButtonStyle}
                         onClick={() =>
                           dispatchSlot({
                             type: "available_days",
@@ -359,8 +407,14 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
                   </div>
                 </div>
                 <div
-                  className="d-flex flex-wrap"
-                  style={{ gap: "8px", marginBottom: "15px" }}
+                  style={{
+                    display: "flex",
+                    flexDirection: "row",
+                    flexWrap: "wrap",
+                    justifyContent: "flex-start",
+                    gap: "8px",
+                    marginBottom: "15px",
+                  }}
                 >
                   {WEEKDAY_OPTIONS.map((day) => {
                     const selected = slotData.available_days.includes(
@@ -373,7 +427,9 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
                         aria-pressed={selected}
                         onClick={() => toggleDay(day.value)}
                         style={{
-                          padding: "6px 16px",
+                          flex: "0 0 auto",
+                          width: "auto",
+                          padding: "6px 14px",
                           borderRadius: "20px",
                           border: "1px solid #01579b",
                           background: selected ? "#01579b" : "transparent",
@@ -393,9 +449,9 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
           <div className="col-xl-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
-                <div className="d-flex justify-content-between align-items-center mb-2">
-                  <div>
-                    <label className="mb-0">Breaks</label>
+                <div style={headerRowStyle}>
+                  <div style={{ textAlign: "left", flex: "1 1 200px" }}>
+                    <label style={headerLabelStyle}>Breaks</label>
                     {slotData.breaks.length === 0 && (
                       <small className="text-muted d-block">
                         No breaks. Slots run continuously between Start Time and
@@ -406,6 +462,7 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
                   <button
                     type="button"
                     className="dashboard__small__btn__2"
+                    style={{ width: "auto", flex: "0 0 auto" }}
                     onClick={addBreak}
                   >
                     + Add Break
@@ -415,22 +472,27 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
                   {slotData.breaks.map((item, index) => (
                     <div key={index} className="col-md-6 col-12">
                       <div
-                        className="d-flex align-items-center border rounded p-2"
-                        style={{ gap: "10px" }}
+                        className="border rounded p-2"
+                        style={breakCardStyle}
                       >
                         <input
                           type="time"
                           value={item.start}
-                          style={{ flex: 1, marginBottom: 0 }}
+                          style={breakTimeStyle}
                           onChange={(e) =>
                             updateBreak(index, "start", e.target.value)
                           }
                         />
-                        <span className="text-muted">to</span>
+                        <span
+                          className="text-muted"
+                          style={{ fontSize: "13px" }}
+                        >
+                          to
+                        </span>
                         <input
                           type="time"
                           value={item.end}
-                          style={{ flex: 1, marginBottom: 0 }}
+                          style={breakTimeStyle}
                           onChange={(e) =>
                             updateBreak(index, "end", e.target.value)
                           }
