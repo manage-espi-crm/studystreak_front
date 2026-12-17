@@ -64,6 +64,7 @@ import SFlashCard from "./components/Dashboard/Student/FlashCard/FlashCard";
 import SSettings from "./components/Dashboard/Student/Setting/Settings";
 import SResources from "./components/Dashboard/Student/Resources/Resources";
 import Report from "./components/Dashboard/Student/Report/Report";
+import StudentProgress from "./components/Dashboard/Student/StudentProgress/StudentProgress";
 import PTEReading from "./components/Dashboard/Student/PTE/Reading/Reading";
 import PTEListening from "./components/Dashboard/Student/PTE/Listening/Listening";
 import PTEWriting from "./components/Dashboard/Student/PTE/Writing/Writing";
@@ -307,6 +308,10 @@ const App = () => {
               Component={withBootstrap(Dashboard)}
             />
             <Route path="/progress" Component={withBootstrap(Progress)} />
+            <Route
+              path="/studentProgress"
+              Component={withBootstrap(StudentProgress)}
+            />
             <Route path="/studentProfile" Component={withBootstrap(SProfile)} />
             <Route
               path="/studentMyCourse"

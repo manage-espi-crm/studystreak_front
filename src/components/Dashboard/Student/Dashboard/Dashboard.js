@@ -14,11 +14,9 @@ import UnPaidDashboard from "../UnPaidDashboard/UnPaidDashboard";
 import UpcomingLiveClasses from "./UpcomingLiveClasses/UpcomingLiveClasses";
 import UpcomingRegularLiveClass from "./UpcomingRegularLiveClass/UpCommingRegularLiveClass";
 import {
-  BookCheck,
   ChartNoAxesColumnIncreasing,
   NotebookPen,
   NotepadTextDashed,
-  Pencil,
   Presentation,
   HeartHandshake,
   BookMarked,
@@ -26,7 +24,6 @@ import {
   Mic,
   Video,
   GraduationCap,
-  MessagesSquare,
   MonitorPlay,
   FolderOpen,
   CirclePlay,
@@ -39,6 +36,9 @@ const withTcyFlag = (course, courses) => ({
   has_tcy_course: courses.some(
     (c) => c.course_category === course?.course_category && c.is_tcy_course
   ),
+  self_study_only: courses
+    .filter((c) => c.course_category === course?.course_category)
+    .every((c) => c.course_delivery === "SELF-STUDY"),
 });
 
 const Dashboard = () => {
@@ -60,6 +60,7 @@ const Dashboard = () => {
   const purchasedCategoryRef = useRef(useLocation().state?.purchasedCategory);
 
   const category = selectedCourse?.course_category;
+  const selfStudyOnly = selectedCourse?.self_study_only;
 
   // A package's additional courses often share its category, so the
   // dropdown shows each category once.
@@ -71,208 +72,64 @@ const Dashboard = () => {
   const batchIds = JSON?.parse(localStorage.getItem("BatchIds"));
   const userData = JSON?.parse(localStorage.getItem("loginInfo"));
 
-  const cardList =
-    category === "IELTS"
-      ? [
-          // Practice Exam disabled for a student without an IELTS TCY course
-          {
-            name: "Practice Exam",
-            icon: <NotebookPen width={35} height={35} />,
-            disabled: !selectedCourse?.has_tcy_course,
-            onClick: () => openTcyPage(category, "/tcypracticetestview/"),
-          },
-          {
-            name: "Speaking Slot",
-            icon: <Mic width={35} height={35} />,
-            link: "/studentLiveClasses",
-            state: { activeTab: "Speaking Practice" },
-          },
-          // {
-          //   name: "Practice Test",
-          //   icon: <Pencil width={35} height={35} />,
-          //   link: "/practiceTest",
-          //   state: { count: count?.practice_test_count },
-          // },
-          // {
-          //   name: "Full Length Test",
-          //   icon: <ClipboardList width={35} height={35} />,
-          //   link: "/fullLengthTest",
-          //   state: { count: count?.full_length_test_count },
-          // },
-          {
-            name: "Regular Classes",
-            icon: <Video width={35} height={35} />,
-            link: "/studentLiveClasses",
-          },
-          {
-            name: "Tutor Support",
-            icon: <GraduationCap width={35} height={35} />,
-            link: "/studentLiveClasses",
-            state: { activeTab: "Tutor Support" },
-          },
-          {
-            name: "Counselling",
-            icon: <HeartHandshake width={35} height={35} />,
-            link: "/studentLiveClasses",
-            state: { activeTab: "Counselling" },
-          },
-          {
-            name: "Webinar",
-            icon: <MonitorPlay width={35} height={35} />,
-            link: "/studentLiveClasses",
-            state: { activeTab: "Webinar" },
-          },
-          {
-            name: "Progress Report",
-            icon: <ChartNoAxesColumnIncreasing width={35} height={35} />,
-            link: "/progress",
-          },
-          {
-            name: "Resources",
-            icon: <FolderOpen width={35} height={35} />,
-            link: "/resources",
-          },
-          {
-            name: "Exam Reports",
-            icon: <BookMarked width={35} height={35} />,
-            onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
-          },
-        ]
-      : // Every category shows the same tiles as PTE, DUOLINGO, TOEFL
-      // category === "PTE" || category === "DUOLINGO" || category === "TOEFL"
-      category
-      ? [
-          {
-            name: "Practice Exam",
-            icon: <NotebookPen width={35} height={35} />,
-            disabled: !selectedCourse?.has_tcy_course,
-            onClick: () => openTcyPage(category, "/tcypracticetestview/"),
-          },
-          {
-            name: "Speaking Slot",
-            icon: <Mic width={35} height={35} />,
-            link: "/studentLiveClasses",
-            state: { activeTab: "Speaking Practice" },
-          },
-          // Free Mock Test tile hidden from the PTE dashboard
-          /* {
-            name: "Free Mock Test",
-            icon: <Ribbon width={35} height={35} />,
-            link: "/PTE/FreeMockTest",
-          }, */
-          // PTE section tiles hidden from the PTE dashboard
-          /* {
-            name: "PTE Speaking",
-            icon: <Mic width={35} height={35} />,
-            link: "/PTE/Speaking/",
-          },
-          {
-            name: "PTE Writing",
-            icon: <SquarePen width={35} height={35} />,
-            link: "/PTE/Writing/",
-          },
-          {
-            name: "PTE Reading",
-            icon: <PcCase width={35} height={35} />,
-            link: "/PTE/Reading/",
-          },
-          {
-            name: "PTE Listening",
-            icon: <BookHeadphones width={35} height={35} />,
-            link: "/PTE/Listening/",
-          }, */
-          {
-            name: "Regular Classes",
-            icon: <Video width={35} height={35} />,
-            link: "/studentLiveClasses",
-          },
-          {
-            name: "Tutor Support",
-            icon: <GraduationCap width={35} height={35} />,
-            link: "/studentLiveClasses",
-            state: { activeTab: "Tutor Support" },
-          },
-          {
-            name: "Counselling",
-            icon: <HeartHandshake width={35} height={35} />,
-            link: "/studentLiveClasses",
-            state: { activeTab: "Counselling" },
-          },
-          {
-            name: "Webinar",
-            icon: <MonitorPlay width={35} height={35} />,
-            link: "/studentLiveClasses",
-            state: { activeTab: "Webinar" },
-          },
-          {
-            name: "Progress Report",
-            icon: <ChartNoAxesColumnIncreasing width={35} height={35} />,
-            link: "/progress",
-          },
-          {
-            name: "Resources",
-            icon: <FolderOpen width={35} height={35} />,
-            link: "/resources",
-          },
-          {
-            name: "Exam Reports",
-            icon: <BookMarked width={35} height={35} />,
-            disabled: !selectedCourse?.has_tcy_course,
-            onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
-          },
-        ]
-      : [
-          {
-            name: "Mini Test",
-            icon: <BookCheck width={35} height={35} />,
-            link: "/mockTest",
-          },
-          {
-            name: "Practice Test",
-            icon: <Pencil width={35} height={35} />,
-            link: "/practiceTest",
-            state: { count: count?.practice_test_count },
-          },
-          {
-            name: "Regular Classes",
-            icon: <Video width={35} height={35} />,
-            link: "/studentLiveClasses",
-          },
-          {
-            name: "Counselling",
-            icon: <HeartHandshake width={35} height={35} />,
-            link: "/studentLiveClasses",
-            state: { activeTab: "Counselling" },
-          },
-          {
-            name: "Webinar",
-            icon: <MonitorPlay width={35} height={35} />,
-            link: "/studentLiveClasses",
-            state: { activeTab: "Webinar" },
-          },
-          {
-            name: "Tutor Support",
-            icon: <GraduationCap width={35} height={35} />,
-            link: "/studentLiveClasses",
-            state: { activeTab: "Tutor Support" },
-          },
-          {
-            name: "Group Doubt Solving",
-            icon: <MessagesSquare width={35} height={35} />,
-            link: "/studentLiveClasses",
-            state: { activeTab: "Group Doubt" },
-          },
-          {
-            name: "Progress",
-            icon: <ChartNoAxesColumnIncreasing width={35} height={35} />,
-            link: "/progress",
-          },
-          {
-            name: "Resources",
-            icon: <FolderOpen width={35} height={35} />,
-            link: "/resources",
-          },
-        ];
+  const cardList = [
+    {
+      name: "Practice Exam",
+      icon: <NotebookPen width={35} height={35} />,
+      disabled: !selectedCourse?.has_tcy_course,
+      onClick: () => openTcyPage(category, "/tcypracticetestview/"),
+    },
+    {
+      name: "Speaking Slot",
+      icon: <Mic width={35} height={35} />,
+      link: "/studentLiveClasses",
+      disabled: selfStudyOnly,
+      state: { activeTab: "Speaking Practice" },
+    },
+    {
+      name: "Regular Classes",
+      icon: <Video width={35} height={35} />,
+      link: "/studentLiveClasses",
+      disabled: selfStudyOnly,
+    },
+    {
+      name: "Tutor Support",
+      icon: <GraduationCap width={35} height={35} />,
+      link: "/studentLiveClasses",
+      disabled: selfStudyOnly,
+      state: { activeTab: "Tutor Support" },
+    },
+    {
+      name: "Counselling",
+      icon: <HeartHandshake width={35} height={35} />,
+      link: "/studentLiveClasses",
+      disabled: selfStudyOnly,
+      state: { activeTab: "Counselling" },
+    },
+    {
+      name: "Webinar",
+      icon: <MonitorPlay width={35} height={35} />,
+      link: "/studentLiveClasses",
+      disabled: selfStudyOnly,
+      state: { activeTab: "Webinar" },
+    },
+    {
+      name: "Progress Report",
+      icon: <ChartNoAxesColumnIncreasing width={35} height={35} />,
+      link: "/progress",
+    },
+    {
+      name: "Resources",
+      icon: <FolderOpen width={35} height={35} />,
+      link: "/resources",
+    },
+    {
+      name: "Exam Reports",
+      icon: <BookMarked width={35} height={35} />,
+      disabled: !selectedCourse?.has_tcy_course,
+      onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
+    },
+  ];
 
   const categoryPackageIds = studentCourses
     .filter((c) => c.course_category === category)
@@ -378,6 +235,7 @@ const Dashboard = () => {
               package_id: item.package_id,
               course_category: item.course_category,
               is_tcy_course: item.is_tcy_course,
+              course_delivery: item.course_delivery,
             };
           });
           setLesson(
@@ -418,7 +276,16 @@ const Dashboard = () => {
         return;
       }
 
-      const savedCourse = JSON.parse(localStorage.getItem("course"));
+      const storedCourse = JSON.parse(localStorage.getItem("course"));
+      const savedCourse = courses.some(
+        (c) => c.course_category === storedCourse?.course_category
+      )
+        ? storedCourse
+        : null;
+      if (!savedCourse && storedCourse) {
+        localStorage.removeItem("course");
+        window.dispatchEvent(new Event("courseChange"));
+      }
       if (!savedCourse && courses.length > 0) {
         const defaultCourse = withTcyFlag(courses[0], courses);
         setSelectedCourse(defaultCourse);
@@ -647,6 +514,7 @@ const Dashboard = () => {
                                       <Link
                                         to={link}
                                         state={state}
+                                        onClick={(e) => disabled && e.preventDefault()}
                                         className="text-decoration-none"
                                         style={{ color: "black" }}
                                       >
@@ -664,9 +532,16 @@ const Dashboard = () => {
                           <div className="col-xl-12 column__custom__class">
                             <div className="gridarea__wraper card-background">
                               <div className="gridarea__content">
-                                <div className="gridarea__content p-2 m-2">
+                                <div
+                                  className="gridarea__content p-2 m-2"
+                                  style={{
+                                    cursor: selfStudyOnly ? "not-allowed" : "pointer",
+                                    opacity: selfStudyOnly ? 0.5 : 1,
+                                  }}
+                                >
                                   <Link
                                     to="/recordedClasses"
+                                    onClick={(e) => selfStudyOnly && e.preventDefault()}
                                     className="text-decoration-none"
                                   >
                                     <div className="gridarea__heading d-flex justify-content-center align-items-center gap-4">
