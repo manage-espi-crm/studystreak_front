@@ -6,6 +6,7 @@ import {
   Bell,
   BookCopy,
   BookOpenCheck,
+  CalendarClock,
   CassetteTape,
   Dices,
   EthernetPort,
@@ -65,6 +66,11 @@ const menuList = [
     name: "Live Class",
     icon: <CassetteTape />,
     link: "/admin-liveClass",
+  },
+  {
+    name: "Slots",
+    icon: <CalendarClock />,
+    link: "/admin-slots",
   },
   {
     name: "Batch",

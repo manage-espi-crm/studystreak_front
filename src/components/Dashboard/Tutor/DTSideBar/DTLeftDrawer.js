@@ -15,7 +15,7 @@ import {
 import MuiDrawer from "@mui/material/Drawer";
 import MuiAppBar from "@mui/material/AppBar";
 import NavBar from "../../../NavBar/NavBar";
-import { CassetteTape, LogOut } from "lucide-react";
+import { /* CalendarClock, */ CassetteTape, LogOut } from "lucide-react";
 
 const menuList = [
   {
@@ -23,6 +23,13 @@ const menuList = [
     icon: <CassetteTape />,
     link: "/tutor-liveClass",
   },
+  // Hidden: admin now creates slots and assigns them to Faculty/Tutor users.
+  // The page and route are kept; restore this entry to show the menu again.
+  // {
+  //   name: "Slots",
+  //   icon: <CalendarClock />,
+  //   link: "/tutor-slots",
+  // },
   {
     name: "Logout",
     icon: <LogOut />,

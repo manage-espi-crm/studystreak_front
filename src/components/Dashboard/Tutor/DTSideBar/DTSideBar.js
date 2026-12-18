@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { CassetteTape, LogOut } from "lucide-react";
+import { /* CalendarClock, */ CassetteTape, LogOut } from "lucide-react";
 import { useCheckAuth } from "../../../../hooks/useCheckAuth";
 
 const menuList = [
@@ -9,6 +9,13 @@ const menuList = [
     icon: <CassetteTape />,
     link: "/tutor-liveClass",
   },
+  // Hidden: admin now creates slots and assigns them to Faculty/Tutor users.
+  // The page and route are kept; restore this entry to show the menu again.
+  // {
+  //   name: "Slots",
+  //   icon: <CalendarClock />,
+  //   link: "/tutor-slots",
+  // },
   {
     name: "Logout",
     icon: <LogOut />,

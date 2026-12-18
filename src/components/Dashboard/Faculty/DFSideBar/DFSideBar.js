@@ -1,9 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import { /* CalendarClock, */ LogOut } from "lucide-react";
 import { useCheckAuth } from "../../../../hooks/useCheckAuth";
 
 const menuList = [
+  // Hidden: admin now creates slots and assigns them to Faculty/Tutor users.
+  // The page and route are kept; restore this entry to show the menu again.
+  // {
+  //   name: "Slots",
+  //   icon: <CalendarClock />,
+  //   link: "/faculty-slots",
+  // },
   {
     name: "Logout",
     icon: <LogOut />,
