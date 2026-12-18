@@ -102,6 +102,7 @@ const reducerSlot = (state, action) => {
 
 // API row -> form values (live_class_type comes back as {id, name})
 const toFormData = (slot) => ({
+  assigned_user: slot.assigned_user?.id ?? "",
   title: slot.title || "",
   live_class_type: slot.live_class_type?.id ?? "",
   start_date: slot.start_date || "",
@@ -116,7 +117,8 @@ const toFormData = (slot) => ({
 });
 
 // Create (no `slot`) or edit (`slot` = row from /api/slots/) a teacher's slot.
-const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
+// isAdmin: the admin picks the Faculty/Tutor user the slot is assigned to.
+const SlotForm = ({ slot, setActiveTab, onSaved, onClose, isAdmin = false }) => {
   const isEdit = Boolean(slot?.id);
   const [slotData, dispatchSlot] = useReducer(
     reducerSlot,
@@ -124,6 +126,10 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
   );
   const [formStatus, setFormStatus] = useState(initialSubmit);
   const authData = useSelector((state) => state.authStore);
+  // Admin form has three fields in the first row (Assign To, Title, Live Class Type).
+  const topColumnClass = isAdmin
+    ? "col-xl-3 col-lg-3 col-md-3"
+    : "col-xl-6 col-lg-6 col-md-6";
 
   const lengthOptions = LENGTH_OPTIONS.includes(Number(slotData.length))
     ? LENGTH_OPTIONS
@@ -170,15 +176,18 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
 
   const saveSlot = async (e) => {
     e.preventDefault();
-    const errMsg = validateSlot(slotData);
+    const errMsg = validateSlot(slotData, { requireAssignee: isAdmin });
     if (errMsg) {
       setFormError(errMsg);
       return;
     }
     setFormStatus({ isError: false, errMsg: null, isSubmitting: true });
 
+    const { assigned_user, ...rest } = slotData;
     const payload = {
-      ...slotData,
+      ...rest,
+      // Faculty/Tutor slots are always their own; only the admin sends the assignee.
+      ...(isAdmin ? { assigned_user } : {}),
       title: slotData.title.trim(),
       length: Number(slotData.length),
       gap: Number(slotData.gap),
@@ -234,7 +243,7 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
               </div>
             </div>
           </div>
-          <div className="col-xl-6 col-lg-6 col-md-6 col-12">
+          <div className={`${topColumnClass} col-12`}>
             <div className="dashboard__select__heading">
               <span>
                 Live Class Type <RequiredMark />
@@ -252,6 +261,26 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose }) => {
               />
             </div>
           </div>
+          {isAdmin && (
+            <div className={`${topColumnClass} col-12`}>
+              <div className="dashboard__select__heading">
+                <span>
+                  Assign To <RequiredMark />
+                </span>
+              </div>
+              <div className="dashboard__selector">
+                <SingleSelection
+                  value={slotData.assigned_user}
+                  onChange={(val) =>
+                    dispatchSlot({ type: "assigned_user", value: val })
+                  }
+                  isSearch={true}
+                  url="/slots/assignable-users/"
+                  objKey={["name", "role"]}
+                />
+              </div>
+            </div>
+          )}
           <div className="col-xl-3 col-lg-3 col-md-3 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">

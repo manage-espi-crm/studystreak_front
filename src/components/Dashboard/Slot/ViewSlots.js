@@ -52,8 +52,7 @@ const Pill = ({ children }) => (
   </span>
 );
 
-// Teachers (readOnly=false) manage their own slots; admins (readOnly) only view all slots.
-const ViewSlots = ({ activeTab, readOnly = false }) => {
+const ViewSlots = ({ activeTab, isAdmin = false, readOnly = false }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [slotList, setSlotList] = useState([]);
   const [refresh, setRefresh] = useState(false);
@@ -118,13 +117,18 @@ const ViewSlots = ({ activeTab, readOnly = false }) => {
       cellRenderer: (params) => params.rowIndex + 1,
     },
     { headerName: "Title", field: "title", filter: true, width: 220 },
-    ...(readOnly
+    ...(isAdmin
       ? [
           {
             headerName: "Teacher",
-            field: "created_by.name",
+            field: "assigned_user.name",
             filter: true,
-            width: 180,
+            width: 200,
+            valueGetter: (params) => {
+              const user = params.data.assigned_user;
+              if (!user) return "-";
+              return user.role ? `${user.name} (${user.role})` : user.name;
+            },
           },
         ]
       : []),
@@ -262,6 +266,7 @@ const ViewSlots = ({ activeTab, readOnly = false }) => {
           <SlotForm
             key={editSlot.id}
             slot={editSlot}
+            isAdmin={isAdmin}
             onSaved={reload}
             onClose={() => setEditSlot(null)}
           />

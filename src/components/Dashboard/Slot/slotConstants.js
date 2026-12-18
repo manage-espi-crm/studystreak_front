@@ -17,6 +17,7 @@ export const LENGTH_OPTIONS = [30, 45, 60, 90, 120];
 export const GAP_OPTIONS = [0, 5, 10, 15, 30];
 
 export const initialSlotData = {
+  assigned_user: "",
   title: "",
   live_class_type: "",
   start_date: "",
@@ -37,7 +38,9 @@ const toMinutes = (time) => {
 };
 
 // Same rules as the /api/slots/ backend, so most mistakes are caught before saving.
-export const validateSlot = (slot) => {
+// requireAssignee: admin form, where the Faculty/Tutor user must be picked.
+export const validateSlot = (slot, { requireAssignee = false } = {}) => {
+  if (requireAssignee && !slot.assigned_user) return "Assign To is Required";
   if (!slot.title?.trim()) return "Title is Required";
   if (!slot.live_class_type) return "Live Class Type is Required";
   if (!slot.start_date) return "Start Date is Required";
