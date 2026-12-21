@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { Plus } from "lucide-react";
+import Modal from "react-bootstrap/Modal";
 import ajaxCall from "../../../helpers/ajaxCall";
 import Loading from "../../UI/Loading";
 import {
@@ -40,6 +41,11 @@ const defaultDate = (slot) => {
 };
 
 const initialCustom = { start_time: "09:00", end_time: "09:45" };
+const formatLongDate = (value) => {
+  const [year, month, day] = value.split("-");
+  const weekday = WEEKDAY_LABELS[dayCode(value)];
+  return `${weekday}, ${day}/${month}/${year}`;
+};
 
 const customCardStyle = {
   borderColor: "#90caf9",
@@ -56,6 +62,7 @@ const SlotDayView = ({ slot, canEdit = false }) => {
   const [custom, setCustom] = useState(initialCustom);
   const [customErr, setCustomErr] = useState(null);
   const [isBusy, setIsBusy] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const authData = useSelector((state) => state.authStore);
 
   const isAvailableDay =
@@ -90,7 +97,7 @@ const SlotDayView = ({ slot, canEdit = false }) => {
     fetchSessions();
   }, [fetchSessions]);
 
-  const addCustomSlot = async () => {
+  const askToAddCustomSlot = () => {
     if (!custom.start_time || !custom.end_time) {
       setCustomErr("Start and End time are Required");
       return;
@@ -100,6 +107,10 @@ const SlotDayView = ({ slot, canEdit = false }) => {
       return;
     }
     setCustomErr(null);
+    setShowConfirm(true);
+  };
+
+  const addCustomSlot = async () => {
     setIsBusy(true);
     const response = await ajaxCall(
       `/slots/${slot.id}/custom-slots/`,
@@ -111,6 +122,7 @@ const SlotDayView = ({ slot, canEdit = false }) => {
       8000,
     );
     setIsBusy(false);
+    setShowConfirm(false);
     if (response?.status === 201) {
       toast.success("Custom Slot Added Successfully");
       fetchSessions();
@@ -176,7 +188,7 @@ const SlotDayView = ({ slot, canEdit = false }) => {
             <button
               type="button"
               className="default__button d-inline-flex align-items-center gap-1"
-              onClick={addCustomSlot}
+              onClick={askToAddCustomSlot}
               disabled={isBusy}
             >
               <Plus size={16} /> Add Custom Slot
@@ -236,6 +248,48 @@ const SlotDayView = ({ slot, canEdit = false }) => {
           </div>
         </>
       )}
+      {/* Custom Slot Confirmation Pop-Up */}
+      <Modal
+        show={showConfirm}
+        onHide={() => !isBusy && setShowConfirm(false)}
+        centered
+        style={{ zIndex: 1301, background: "rgba(0, 0, 0, 0.35)" }}
+      >
+        <Modal.Header closeButton={!isBusy}>
+          <Modal.Title>Add Custom Slot</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {date && (
+            <>
+              <p className="mb-2">
+                Add a custom slot on <strong>{formatLongDate(date)}</strong> from{" "}
+                <strong>{formatTime12(custom.start_time)}</strong> to{" "}
+                <strong>{formatTime12(custom.end_time)}</strong>?
+              </p>
+              <p className="text-muted mb-0" style={{ fontSize: "13px" }}>
+                Any regular (generated) slots it overlaps on this day will be
+                replaced by it. A custom slot cannot be deleted once added.
+              </p>
+            </>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <button
+            className="btn btn-success"
+            onClick={addCustomSlot}
+            disabled={isBusy}
+          >
+            {isBusy ? "Adding..." : "Yes, Add"}
+          </button>
+          <button
+            className="btn btn-secondary"
+            onClick={() => setShowConfirm(false)}
+            disabled={isBusy}
+          >
+            Cancel
+          </button>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 };
