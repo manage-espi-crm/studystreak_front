@@ -252,7 +252,9 @@ const ViewSlots = ({ activeTab, isAdmin = false, readOnly = false }) => {
         isOpen={Boolean(viewSlot)}
         onClose={() => setViewSlot(null)}
       >
-        {viewSlot && <SlotDayView key={viewSlot.id} slot={viewSlot} />}
+        {viewSlot && (
+          <SlotDayView key={viewSlot.id} slot={viewSlot} canEdit={!readOnly} />
+        )}
       </SmallModal>
 
       <SmallModal

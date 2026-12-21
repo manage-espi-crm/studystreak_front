@@ -1,12 +1,16 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import { Plus } from "lucide-react";
 import ajaxCall from "../../../helpers/ajaxCall";
 import Loading from "../../UI/Loading";
 import {
   WEEKDAY_OPTIONS,
   WEEKDAY_LABELS,
   authHeaders,
+  formatApiErrors,
   formatBreak,
+  formatTime12,
 } from "./slotConstants";
 
 // "YYYY-MM-DD" helpers in local time (avoids UTC shifts from toISOString).
@@ -35,12 +39,23 @@ const defaultDate = (slot) => {
   return slot.start_date;
 };
 
-// Session times a slot generates on a chosen day (like sam_crm's slot day view).
-const SlotDayView = ({ slot }) => {
+const initialCustom = { start_time: "09:00", end_time: "09:45" };
+
+const customCardStyle = {
+  borderColor: "#90caf9",
+  background: "#e3f2fd",
+};
+
+// Sessions of a slot on a chosen day: generated ones plus custom slots
+// (like sam_crm's "Customise day" view). canEdit shows the add custom slot form.
+const SlotDayView = ({ slot, canEdit = false }) => {
   const [date, setDate] = useState(() => defaultDate(slot));
   const [sessions, setSessions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [errMsg, setErrMsg] = useState(null);
+  const [custom, setCustom] = useState(initialCustom);
+  const [customErr, setCustomErr] = useState(null);
+  const [isBusy, setIsBusy] = useState(false);
   const authData = useSelector((state) => state.authStore);
 
   const isAvailableDay =
@@ -49,29 +64,62 @@ const SlotDayView = ({ slot }) => {
     .map((day) => WEEKDAY_LABELS[day] || day)
     .join(", ");
 
-  useEffect(() => {
-    if (!date || !isAvailableDay) {
+  // Always fetched, even on a day the slot isn't available: custom slots can sit there.
+  const fetchSessions = useCallback(async () => {
+    if (!date) {
       setSessions([]);
       return;
     }
-    const fetchSessions = async () => {
-      setIsLoading(true);
-      setErrMsg(null);
-      const response = await ajaxCall(
-        `/slots/${slot.id}/sessions/?from=${date}&to=${date}`,
-        { headers: authHeaders(authData?.accessToken), method: "GET" },
-        8000,
-      );
-      if (response?.status === 200) {
-        setSessions(response.data?.data || []);
-      } else {
-        setSessions([]);
-        setErrMsg("Could not load the sessions. Please try again.");
-      }
-      setIsLoading(false);
-    };
+    setIsLoading(true);
+    setErrMsg(null);
+    const response = await ajaxCall(
+      `/slots/${slot.id}/sessions/?from=${date}&to=${date}`,
+      { headers: authHeaders(authData?.accessToken), method: "GET" },
+      8000,
+    );
+    if (response?.status === 200) {
+      setSessions(response.data?.data || []);
+    } else {
+      setSessions([]);
+      setErrMsg("Could not load the sessions. Please try again.");
+    }
+    setIsLoading(false);
+  }, [date, slot.id, authData?.accessToken]);
+
+  useEffect(() => {
     fetchSessions();
-  }, [date, isAvailableDay, slot.id, authData?.accessToken]);
+  }, [fetchSessions]);
+
+  const addCustomSlot = async () => {
+    if (!custom.start_time || !custom.end_time) {
+      setCustomErr("Start and End time are Required");
+      return;
+    }
+    if (custom.end_time <= custom.start_time) {
+      setCustomErr("End time must be after Start time");
+      return;
+    }
+    setCustomErr(null);
+    setIsBusy(true);
+    const response = await ajaxCall(
+      `/slots/${slot.id}/custom-slots/`,
+      {
+        headers: authHeaders(authData?.accessToken),
+        method: "POST",
+        body: JSON.stringify({ date, ...custom }),
+      },
+      8000,
+    );
+    setIsBusy(false);
+    if (response?.status === 201) {
+      toast.success("Custom Slot Added Successfully");
+      fetchSessions();
+    } else if (response?.status === 400) {
+      setCustomErr(formatApiErrors(response.data));
+    } else {
+      setCustomErr("Some Problem Occurred. Please try again.");
+    }
+  };
 
   return (
     <div>
@@ -96,16 +144,62 @@ const SlotDayView = ({ slot }) => {
         </div>
       </div>
 
+      {canEdit && date && (
+        <div className="border rounded p-3 mb-3 bg-light">
+          <div className="fw-semibold mb-2" style={{ fontSize: "14px" }}>
+            Add custom slot (any time, even outside the window)
+          </div>
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            <input
+              type="time"
+              aria-label="Custom slot start time"
+              className="form-control"
+              style={{ width: "140px" }}
+              value={custom.start_time}
+              onChange={(e) =>
+                setCustom((prev) => ({ ...prev, start_time: e.target.value }))
+              }
+            />
+            <span className="text-muted" style={{ fontSize: "13px" }}>
+              to
+            </span>
+            <input
+              type="time"
+              aria-label="Custom slot end time"
+              className="form-control"
+              style={{ width: "140px" }}
+              value={custom.end_time}
+              onChange={(e) =>
+                setCustom((prev) => ({ ...prev, end_time: e.target.value }))
+              }
+            />
+            <button
+              type="button"
+              className="default__button d-inline-flex align-items-center gap-1"
+              onClick={addCustomSlot}
+              disabled={isBusy}
+            >
+              <Plus size={16} /> Add Custom Slot
+            </button>
+          </div>
+          {customErr && (
+            <div className="text-danger mt-2" style={{ fontSize: "13px" }}>
+              {customErr}
+            </div>
+          )}
+        </div>
+      )}
+
       {isLoading ? (
         <Loading />
       ) : errMsg ? (
         <div className="text-danger text-center py-3">{errMsg}</div>
-      ) : !date ? null : !isAvailableDay ? (
+      ) : !date ? null : sessions.length === 0 ? (
         <div className="text-muted text-center py-3">
-          available day ({availableDays}).
+          {isAvailableDay
+            ? "No slots on this day."
+            : `available day (${availableDays}).`}
         </div>
-      ) : sessions.length === 0 ? (
-        <div className="text-muted text-center py-3">No slots on this day.</div>
       ) : (
         <>
           <div className="mb-2 text-muted small">
@@ -113,21 +207,32 @@ const SlotDayView = ({ slot }) => {
             {sessions.length > 1 ? "s" : ""}
           </div>
           <div className="row g-2">
-            {sessions.map((session) => (
-              <div className="col-md-6 col-12" key={session.start_time}>
+            {sessions.map((session) => {
+              const isCustom = session.origin === "Custom";
+              return (
                 <div
-                  className="d-flex align-items-center justify-content-between border rounded px-3 py-2"
-                  style={{ borderColor: "#dee2e6" }}
+                  className="col-md-6 col-12"
+                  key={`${session.origin}-${session.start_time}`}
                 >
-                  <span className="fw-semibold">
-                    {session.start_time} &ndash; {session.end_time}
-                  </span>
-                  <span className="badge rounded-pill bg-light text-secondary border">
-                    Generated
-                  </span>
+                  <div
+                    className="d-flex align-items-center justify-content-between border rounded px-3 py-2"
+                    style={isCustom ? customCardStyle : { borderColor: "#dee2e6" }}
+                  >
+                    <span className="fw-semibold">
+                      {formatTime12(session.start_time)} &ndash;{" "}
+                      {formatTime12(session.end_time)}
+                    </span>
+                    <span
+                      className={`badge rounded-pill ${
+                        isCustom ? "bg-primary" : "bg-light text-secondary border"
+                      }`}
+                    >
+                      {session.origin}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </>
       )}

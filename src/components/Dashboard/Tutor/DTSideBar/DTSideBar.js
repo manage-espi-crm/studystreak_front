@@ -12,7 +12,7 @@ const menuList = [
   // Hidden: admin now creates slots and assigns them to Faculty/Tutor users.
   // The page and route are kept; restore this entry to show the menu again.
   // {
-  //   name: "Slots",
+  //   name: "Manage Slots",
   //   icon: <CalendarClock />,
   //   link: "/tutor-slots",
   // },

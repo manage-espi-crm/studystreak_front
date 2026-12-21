@@ -140,7 +140,7 @@ const menuList = [
     link: "/admin-liveClass",
   },
   {
-    name: "Slots",
+    name: "Manage Slots",
     icon: <CalendarClock />,
     link: "/admin-slots",
   },
