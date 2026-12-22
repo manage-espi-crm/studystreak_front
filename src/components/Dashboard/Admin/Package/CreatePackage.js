@@ -11,21 +11,27 @@ const initialPackageData = {
   package_name: "",
   package_price: "",
   duration: 0,
-  PackageType: "",
   category: "",
   select_course: "",
+  selected_tcy_course: "",
   additional_courses: [],
   additional_coursesId: [],
   soft_copy: false,
   hard_copy: false,
   full_length_test: false,
   full_length_test_count: 0,
+  item_wise_test: false,
+  item_wise_test_count: 0,
+  mini_test: false,
+  mini_test_count: 0,
   practice_test: false,
   practice_test_count: 0,
   speaking_test: false,
   speaking_test_count: 0,
   writing_evaluation: false,
   writing_evaluation_count: 0,
+  pre_ielts_module: false,
+  pre_ielts_module_text: "",
   live_classes_membership: false,
   online_membership: false,
   offline_membership: false,
@@ -50,7 +56,7 @@ const courseListUrl = (category, isAdditionalFree) => {
     is_additional_free_course: isAdditionalFree,
   });
   if (category) params.append("category", category);
-  return `/courselistforpackage/?${params.toString()}`;
+  return `/courselistforpackage_v1/?${params.toString()}`;
 };
 
 const initialSubmit = { isError: false, errMsg: null, isSubmitting: false };
@@ -58,6 +64,10 @@ const initialSubmit = { isError: false, errMsg: null, isSubmitting: false };
 const reducerCreatePackage = (state, action) => {
   if (action.type === "reset") {
     return initialPackageData;
+  }
+  // Count fields: whole number, 0 or more; empty allowed while typing
+  if (action.type.endsWith("_count") && action.value !== "") {
+    return { ...state, [action.type]: Math.max(0, parseInt(action.value, 10) || 0) };
   }
   return { ...state, [action.type]: action.value };
 };
@@ -70,13 +80,29 @@ const tabs = [
   { name: "Classes" },
 ];
 
-const validateForm = (createPackageData, setFormError) => {
-  if (!createPackageData.PackageType) {
-    setFormError("Package Type is Required");
-    return false;
-  }
+// [checkbox, its count, label] for each package feature that has a count
+const FEATURE_COUNTS = [
+  ["full_length_test", "full_length_test_count", "Full Length Test"],
+  ["item_wise_test", "item_wise_test_count", "Item-wise Test"],
+  ["mini_test", "mini_test_count", "Mini Test"],
+  ["practice_test", "practice_test_count", "Practice Test"],
+  ["speaking_test", "speaking_test_count", "Speaking Test"],
+  ["writing_evaluation", "writing_evaluation_count", "Writing Evaluation"],
+  ["one_to_one_doubt_solving", "one_to_one_doubt_solving_count", "One To One Doubt Solving"],
+  ["group_doubt_solving", "group_doubt_solving_count", "Group Doubt Solving"],
+  ["speaking_practice", "speaking_practice_count", "Speaking Practice"],
+  ["tutor_support", "tutor_support_count", "Tutor Support"],
+  ["webinar", "webinar_count", "Webinar"],
+  ["counselling", "counselling_count", "Counselling"],
+];
+
+const validateForm = (createPackageData, setFormError, tcyCourseList) => {
   if (!createPackageData.select_course) {
     setFormError("Course is Required");
+    return false;
+  }
+  if (tcyCourseList.length && !createPackageData.selected_tcy_course) {
+    setFormError("Please select a TCY course for this package.");
     return false;
   }
   if (
@@ -87,26 +113,36 @@ const validateForm = (createPackageData, setFormError) => {
     setFormError("Additional Courses cannot include the primary Course");
     return false;
   }
-  if (!createPackageData.full_length_test_count) {
-    setFormError("Full length test count is Required");
+  // Count above 0 needs its checkbox ticked
+  const untickedFeature = FEATURE_COUNTS.find(
+    ([checkbox, count]) =>
+      Number(createPackageData[count]) > 0 && !createPackageData[checkbox]
+  );
+  if (untickedFeature) {
+    setFormError(
+      `Please check the ${untickedFeature[2]} checkbox to add its count, or set the count to 0.`
+    );
     return false;
   }
-  if (!createPackageData.practice_test_count) {
-    setFormError("Practice test count is Required");
+  // Ticked checkbox needs a count above 0
+  const featureWithoutCount = FEATURE_COUNTS.find(
+    ([checkbox, count]) =>
+      createPackageData[checkbox] && !(Number(createPackageData[count]) > 0)
+  );
+  if (featureWithoutCount) {
+    setFormError(
+      `Please enter a count greater than 0 for ${featureWithoutCount[2]}, or uncheck its checkbox.`
+    );
     return false;
   }
-  if (!createPackageData.speaking_test_count) {
-    setFormError("Speaking test count is Required");
-    return false;
-  }
-
-  if (!createPackageData.group_doubt_solving_count) {
-    setFormError("Group doubt solving count is Required");
-    return false;
-  }
-
-  if (!createPackageData.one_to_one_doubt_solving_count) {
-    setFormError("One to one doubt solving count is Required");
+  // Ticked Pre IELTS Module needs its text
+  if (
+    createPackageData.pre_ielts_module &&
+    !createPackageData.pre_ielts_module_text.trim()
+  ) {
+    setFormError(
+      "Please enter the Pre IELTS Module text, or uncheck its checkbox."
+    );
     return false;
   }
   return true;
@@ -119,6 +155,9 @@ const CreatePackage = ({ setMainTab }) => {
   );
   const [formStatus, setFormStatus] = useState(initialSubmit);
   const [activeTab, setActiveTab] = useState("Package");
+  // Course options, used to find the selected course's category
+  const [courseList, setCourseList] = useState([]);
+  const [tcyCourseList, setTcyCourseList] = useState([]);
   const authData = useSelector((state) => state.authStore);
 
   const handleTabChange = (tab) => {
@@ -127,6 +166,7 @@ const CreatePackage = ({ setMainTab }) => {
 
   const resetReducerForm = () => {
     dispatchCreatePackage({ type: "reset" });
+    setTcyCourseList([]);
     setFormStatus({ isError: false, errMsg: null, isSubmitting: false });
   };
 
@@ -144,7 +184,7 @@ const CreatePackage = ({ setMainTab }) => {
 
   const createPackage = async (e) => {
     e.preventDefault();
-    if (!validateForm(createPackageData, setFormError)) return;
+    if (!validateForm(createPackageData, setFormError, tcyCourseList)) return;
     setFormStatus({ isError: false, errMsg: null, isSubmitting: true });
     const {
       category,
@@ -153,6 +193,11 @@ const CreatePackage = ({ setMainTab }) => {
       ...packagePayload
     } = createPackageData;
     packagePayload.additional_courses = additional_coursesId;
+    packagePayload.selected_tcy_course = createPackageData.selected_tcy_course || null;
+    // Empty counts sent as 0
+    FEATURE_COUNTS.forEach(([, count]) => {
+      if (packagePayload[count] === "") packagePayload[count] = 0;
+    });
     try {
       const response = await ajaxCall(
         "/packagecreateview/",
@@ -172,7 +217,13 @@ const CreatePackage = ({ setMainTab }) => {
         setMainTab("View Package");
         toast.success("Package Created Successfully");
       } else if ([400, 404].includes(response.status)) {
-        toast.error("Some Problem Occurred. Please try again.");
+        // First field error from the server, e.g. a missing Pre IELTS text
+        const firstError = Object.values(response.data || {}).flat()[0];
+        toast.error(
+          typeof firstError === "string"
+            ? firstError
+            : "Some Problem Occurred. Please try again."
+        );
       }
     } catch (error) {
       setFormStatus({
@@ -199,6 +250,99 @@ const CreatePackage = ({ setMainTab }) => {
           }`}
         >
           <div className="row">
+            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mb-4">
+              <div className="dashboard__select__heading">
+                <span>Category</span>
+              </div>
+              <div className="dashboard__selector">
+                <SingleSelection
+                  value={createPackageData?.category}
+                  onChange={(val) => {
+                    dispatchCreatePackage({
+                      type: "category",
+                      value: val,
+                    });
+                    dispatchCreatePackage({
+                      type: "select_course",
+                      value: "",
+                    });
+                    dispatchCreatePackage({ type: "selected_tcy_course", value: "" });
+                    setTcyCourseList([]);
+                    dispatchCreatePackage({
+                      type: "additional_courses",
+                      value: [],
+                    });
+                    dispatchCreatePackage({
+                      type: "additional_coursesId",
+                      value: [],
+                    });
+                  }}
+                  isSearch={true}
+                  url="/categoryview/"
+                  objKey={["name"]}
+                  withBlankOption={true}
+                />
+              </div>
+            </div>
+            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mb-4">
+              <div className="dashboard__select__heading">
+                <span>Course <span className="text-danger" style={{ display: "inline" }}>*</span></span>
+              </div>
+              <div className="dashboard__selector">
+                {/* key: new list per category, "Loading" shown until it arrives */}
+                <SingleSelection
+                  key={createPackageData.category}
+                  value={createPackageData?.select_course}
+                  onChange={(val) => {
+                    dispatchCreatePackage({
+                      type: "select_course",
+                      value: val,
+                    });
+                    dispatchCreatePackage({ type: "selected_tcy_course", value: "" });
+                    setTcyCourseList([]);
+                    // Category set to the selected course's category; additional courses cleared when it changes
+                    const courseCategory = courseList.find((c) => c.id === val)?.Category;
+                    if (courseCategory && courseCategory !== createPackageData.category) {
+                      dispatchCreatePackage({ type: "category", value: courseCategory });
+                      dispatchCreatePackage({ type: "additional_courses", value: [] });
+                      dispatchCreatePackage({ type: "additional_coursesId", value: [] });
+                    }
+                  }}
+                  isSearch={true}
+                  url={courseListUrl(createPackageData.category, false)}
+                  objKey={["Course_Title"]}
+                  onDataLoaded={setCourseList}
+                />
+              </div>
+            </div>
+            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mb-4">
+              <div className="dashboard__select__heading">
+                <span>TCY Course</span>
+              </div>
+              <div
+                className="dashboard__selector"
+                style={tcyCourseList.length ? undefined : { opacity: 0.5, cursor: "not-allowed" }}
+              >
+                <SingleSelection
+                  key={createPackageData.select_course || "no-course"}
+                  value={createPackageData.selected_tcy_course}
+                  onChange={(val) => {
+                    dispatchCreatePackage({ type: "selected_tcy_course", value: val });
+                  }}
+                  isSearch={true}
+                  isStatic={!createPackageData.select_course}
+                  cols={[]}
+                  url={
+                    createPackageData.select_course
+                      ? `/tcycourselist/?course=${createPackageData.select_course}`
+                      : ""
+                  }
+                  objKey={["tcy_course_name"]}
+                  onDataLoaded={setTcyCourseList}
+                  disabled={!tcyCourseList.length}
+                />
+              </div>
+            </div>
             <div className="col-xl-6 col-lg-6 col-md-6 col-12">
               <div className="dashboard__form__wraper">
                 <div className="dashboard__form__input">
@@ -255,80 +399,11 @@ const CreatePackage = ({ setMainTab }) => {
             </div>
             <div className="col-xl-6 col-lg-6 col-md-6 col-12 mb-4">
               <div className="dashboard__select__heading">
-                <span>Package Type</span>
-              </div>
-              <div className="dashboard__selector">
-                <SingleSelection
-                  value={createPackageData?.PackageType}
-                  onChange={(val) => {
-                    dispatchCreatePackage({
-                      type: "PackageType",
-                      value: val,
-                    });
-                  }}
-                  isSearch={true}
-                  url="/packagetypeview/"
-                  objKey={["name"]}
-                />
-              </div>
-            </div>
-            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mb-4">
-              <div className="dashboard__select__heading">
-                <span>Category</span>
-              </div>
-              <div className="dashboard__selector">
-                <SingleSelection
-                  value={createPackageData?.category}
-                  onChange={(val) => {
-                    dispatchCreatePackage({
-                      type: "category",
-                      value: val,
-                    });
-                    dispatchCreatePackage({
-                      type: "select_course",
-                      value: "",
-                    });
-                    dispatchCreatePackage({
-                      type: "additional_courses",
-                      value: [],
-                    });
-                    dispatchCreatePackage({
-                      type: "additional_coursesId",
-                      value: [],
-                    });
-                  }}
-                  isSearch={true}
-                  url="/categoryview/"
-                  objKey={["name"]}
-                  withBlankOption={true}
-                />
-              </div>
-            </div>
-            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mb-4">
-              <div className="dashboard__select__heading">
-                <span>Course</span>
-              </div>
-              <div className="dashboard__selector">
-                <SingleSelection
-                  value={createPackageData?.select_course}
-                  onChange={(val) => {
-                    dispatchCreatePackage({
-                      type: "select_course",
-                      value: val,
-                    });
-                  }}
-                  isSearch={true}
-                  url={courseListUrl(createPackageData.category, false)}
-                  objKey={["Course_Title"]}
-                />
-              </div>
-            </div>
-            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mb-4">
-              <div className="dashboard__select__heading">
                 <span>Additional Courses</span>
               </div>
               <div className="dashboard__selector">
                 <SelectionBox
+                  key={createPackageData.category}
                   value={createPackageData?.additional_courses}
                   onSelect={addedAdditionalCourses}
                   isSearch={true}
@@ -391,6 +466,8 @@ const CreatePackage = ({ setMainTab }) => {
                     type="number"
                     placeholder="Full Length Test Count"
                     value={createPackageData.full_length_test_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.full_length_test_count === "" && dispatchCreatePackage({ type: "full_length_test_count", value: 0 })}
                     onChange={(e) => {
                       dispatchCreatePackage({
                         type: "full_length_test_count",
@@ -423,7 +500,8 @@ const CreatePackage = ({ setMainTab }) => {
                     type="number"
                     placeholder="Practice Test Count"
                     value={createPackageData?.practice_test_count}
-                    checked={createPackageData?.practice_test_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.practice_test_count === "" && dispatchCreatePackage({ type: "practice_test_count", value: 0 })}
                     onChange={(e) => {
                       dispatchCreatePackage({
                         type: "practice_test_count",
@@ -451,11 +529,13 @@ const CreatePackage = ({ setMainTab }) => {
             <div className="col-xl-6 col-lg-6 col-md-6 col-12 mt-4">
               <div className="dashboard__form__wraper">
                 <div className="dashboard__form__input">
-                  <label>Specking Test Count</label>
+                  <label>Speaking Test Count</label>
                   <input
                     type="number"
-                    placeholder="Specking Test Count"
+                    placeholder="Speaking Test Count"
                     value={createPackageData?.speaking_test_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.speaking_test_count === "" && dispatchCreatePackage({ type: "speaking_test_count", value: 0 })}
                     onChange={(e) => {
                       dispatchCreatePackage({
                         type: "speaking_test_count",
@@ -465,7 +545,7 @@ const CreatePackage = ({ setMainTab }) => {
                   />
                 </div>
                 <div className="form__check">
-                  <label>Specking Test</label>{" "}
+                  <label>Speaking Test</label>{" "}
                   <input
                     type="checkbox"
                     value={createPackageData?.speaking_test}
@@ -488,6 +568,8 @@ const CreatePackage = ({ setMainTab }) => {
                     type="number"
                     placeholder="Writing Evaluation Count"
                     value={createPackageData?.writing_evaluation_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.writing_evaluation_count === "" && dispatchCreatePackage({ type: "writing_evaluation_count", value: 0 })}
                     onChange={(e) => {
                       dispatchCreatePackage({
                         type: "writing_evaluation_count",
@@ -510,6 +592,108 @@ const CreatePackage = ({ setMainTab }) => {
                     }}
                   />
                 </div>
+              </div>
+            </div>
+            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mt-4">
+              <div className="dashboard__form__wraper">
+                <div className="dashboard__form__input">
+                  <label>TCY Item-wise Test Count</label>
+                  <input
+                    type="number"
+                    placeholder="Item-wise Test Count"
+                    value={createPackageData?.item_wise_test_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.item_wise_test_count === "" && dispatchCreatePackage({ type: "item_wise_test_count", value: 0 })}
+                    onChange={(e) => {
+                      dispatchCreatePackage({
+                        type: "item_wise_test_count",
+                        value: e.target.value,
+                      });
+                    }}
+                  />
+                </div>
+                <div className="form__check">
+                  <label>TCY Item-wise Test</label>{" "}
+                  <input
+                    type="checkbox"
+                    value={createPackageData?.item_wise_test}
+                    checked={createPackageData?.item_wise_test}
+                    onChange={(e) => {
+                      dispatchCreatePackage({
+                        type: "item_wise_test",
+                        value: e.target.checked,
+                      });
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mt-4">
+              <div className="dashboard__form__wraper">
+                <div className="dashboard__form__input">
+                  <label>TCY Mini Test Count</label>
+                  <input
+                    type="number"
+                    placeholder="Mini Test Count"
+                    value={createPackageData?.mini_test_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.mini_test_count === "" && dispatchCreatePackage({ type: "mini_test_count", value: 0 })}
+                    onChange={(e) => {
+                      dispatchCreatePackage({
+                        type: "mini_test_count",
+                        value: e.target.value,
+                      });
+                    }}
+                  />
+                </div>
+                <div className="form__check">
+                  <label>TCY Mini Test</label>{" "}
+                  <input
+                    type="checkbox"
+                    value={createPackageData?.mini_test}
+                    checked={createPackageData?.mini_test}
+                    onChange={(e) => {
+                      dispatchCreatePackage({
+                        type: "mini_test",
+                        value: e.target.checked,
+                      });
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mt-4">
+              <div className="dashboard__form__wraper">
+                <div className="form__check">
+                  <label>TCY Pre IELTS Module</label>{" "}
+                  <input
+                    type="checkbox"
+                    value={createPackageData?.pre_ielts_module}
+                    checked={createPackageData?.pre_ielts_module}
+                    onChange={(e) => {
+                      dispatchCreatePackage({
+                        type: "pre_ielts_module",
+                        value: e.target.checked,
+                      });
+                    }}
+                  />
+                </div>
+                {/* Text shown to students while the checkbox is ticked */}
+                {createPackageData?.pre_ielts_module && (
+                  <div className="dashboard__form__input mt-2">
+                    <textarea
+                      rows={2}
+                      placeholder="Pre IELTS Module details shown to students"
+                      value={createPackageData?.pre_ielts_module_text}
+                      onChange={(e) => {
+                        dispatchCreatePackage({
+                          type: "pre_ielts_module_text",
+                          value: e.target.value,
+                        });
+                      }}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -578,6 +762,8 @@ const CreatePackage = ({ setMainTab }) => {
                     type="number"
                     placeholder="One To One Doubt Solving Count"
                     value={createPackageData.one_to_one_doubt_solving_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.one_to_one_doubt_solving_count === "" && dispatchCreatePackage({ type: "one_to_one_doubt_solving_count", value: 0 })}
                     onChange={(e) => {
                       dispatchCreatePackage({
                         type: "one_to_one_doubt_solving_count",
@@ -610,6 +796,8 @@ const CreatePackage = ({ setMainTab }) => {
                     type="number"
                     placeholder="Group Doubt Solving Count"
                     value={createPackageData.group_doubt_solving_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.group_doubt_solving_count === "" && dispatchCreatePackage({ type: "group_doubt_solving_count", value: 0 })}
                     onChange={(e) => {
                       dispatchCreatePackage({
                         type: "group_doubt_solving_count",
@@ -642,6 +830,8 @@ const CreatePackage = ({ setMainTab }) => {
                     type="number"
                     placeholder="Speaking Practice Count"
                     value={createPackageData.speaking_practice_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.speaking_practice_count === "" && dispatchCreatePackage({ type: "speaking_practice_count", value: 0 })}
                     onChange={(e) => {
                       dispatchCreatePackage({
                         type: "speaking_practice_count",
@@ -674,6 +864,8 @@ const CreatePackage = ({ setMainTab }) => {
                     type="number"
                     placeholder="Tutor Support Count"
                     value={createPackageData.tutor_support_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.tutor_support_count === "" && dispatchCreatePackage({ type: "tutor_support_count", value: 0 })}
                     onChange={(e) => {
                       dispatchCreatePackage({
                         type: "tutor_support_count",
@@ -706,6 +898,8 @@ const CreatePackage = ({ setMainTab }) => {
                     type="number"
                     placeholder="Webinar Count"
                     value={createPackageData.webinar_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.webinar_count === "" && dispatchCreatePackage({ type: "webinar_count", value: 0 })}
                     onChange={(e) => {
                       dispatchCreatePackage({
                         type: "webinar_count",
@@ -738,6 +932,8 @@ const CreatePackage = ({ setMainTab }) => {
                     type="number"
                     placeholder="Counselling Count"
                     value={createPackageData.counselling_count}
+                    // Empty count is set to 0 on blur
+                    onBlur={() => createPackageData.counselling_count === "" && dispatchCreatePackage({ type: "counselling_count", value: 0 })}
                     onChange={(e) => {
                       dispatchCreatePackage({
                         type: "counselling_count",

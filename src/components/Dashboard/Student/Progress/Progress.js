@@ -1,19 +1,23 @@
 import React, { useEffect, useState } from "react";
+import moment from "moment";
+import Table from "../../../UI/Table";
+import Loading from "../../../UI/Loading";
 import DSSidebar from "../DSSideBar/DSSideBar";
 import ajaxCall from "../../../../helpers/ajaxCall";
+import { openTcyPage } from "../../../../helpers/tcy";
 import listeningBandValues from "../../../../utils/bandValues/listeningBandValues";
 import readingBandValues from "../../../../utils/bandValues/ReadingBandValues";
 import PointHistory from "../PointHistory/PointHistory";
 import LevelOfStudent from "./LevelOfStudent/LevelOfStudent";
 
 const Progress = () => {
-  const [band, setBand] = useState(0);
-  const [fltBand, setFltBand] = useState(0);
+  const [, setBand] = useState(0);
+  const [, setFltBand] = useState(0);
   const [totalPoints, setTotalPoints] = useState(0);
   const [badges, setBadges] = useState([]);
   const [fltData, setFltData] = useState([]);
   const [lessons, setLessons] = useState([]);
-  const [miniTestData, setMiniTestData] = useState([]);
+  const [, setMiniTestData] = useState([]);
   const [studentLessons, setStudentLessons] = useState([]);
   const [practiceTestData, setPracticeTestData] = useState([]);
   const [expectedScore, setExpectedScore] = useState({});
@@ -28,13 +32,69 @@ const Progress = () => {
     .filter((badge) => totalPoints >= badge.points_required)
     .sort((a, b) => a.points_required - b.points_required);
 
-  const [examPTE, setExamPTE] = useState({
+  // Old PTE counts, replaced by the TCY results
+  /* const [examPTE, setExamPTE] = useState({
     PTEReading: 0,
     PTEListening: 0,
     PTEWriting: 0,
     PTESpeaking: 0,
     PTEFreeMockTest: 0,
-  });
+  }); */
+  const [tcyResults, setTcyResults] = useState([]);
+  // TCY results grid: loader while the results are fetched
+  const [tcyLoading, setTcyLoading] = useState(false);
+
+  // TCY results table (PTE / Duolingo / TOEFL)
+  const tcyColumns = [
+    {
+      headerName: "No.",
+      cellRenderer: (params) => params.rowIndex + 1,
+      width: 80,
+    },
+    {
+      headerName: "Test Name",
+      field: "test_name",
+      flex: 2,
+      minWidth: 220,
+      cellRenderer: (params) => (
+        <button
+          type="button"
+          className="btn btn-link p-0 text-start"
+          onClick={() => openTcyPage(category, "/tcytesthistoryview/")}
+        >
+          {params.value}
+        </button>
+      ),
+    },
+    { headerName: "Score", field: "total_score", width: 110 },
+    { headerName: "Total Questions", field: "total_questions", width: 150 },
+    { headerName: "Correct", field: "total_correct", width: 110 },
+    { headerName: "Incorrect", field: "total_incorrect", width: 120 },
+    {
+      headerName: "Attempt Date",
+      field: "attempt_date",
+      flex: 1,
+      minWidth: 190,
+      valueFormatter: (params) =>
+        params.value ? moment(params.value).format("MMM DD, YYYY hh:mm A") : "",
+    },
+    {
+      headerName: "View",
+      field: "id",
+      width: 250,
+      cellRenderer: (params) => {
+        return (
+          <button
+            type="button"
+            className="take-test"
+            onClick={() => openTcyPage(category, "/tcytesthistoryview/")}
+          >
+            view
+          </button>
+        );
+      },
+    },
+  ];
 
   const [studentExams, setStudentExams] = useState({
     miniTest: 0,
@@ -61,8 +121,9 @@ const Progress = () => {
   const getExamList = (category) => {
     switch (category) {
       case "IELTS":
+        // IELTS: Mini Test, Practice Test and Full Length Test cards hidden
         return [
-          {
+          /* {
             name: "Mini Test",
             lastScore: miniTestData[0]?.band,
             count: studentExams?.miniTest,
@@ -76,19 +137,26 @@ const Progress = () => {
             name: "Full Length Test",
             lastScore: fltBand,
             count: studentExams?.fullLengthTest,
-          },
+          }, */
         ];
 
-      case "PTE":
+      // PTE exam cards replaced by the TCY results table
+      /* case "PTE":
         return [
           { name: "Free Mock Test", count: examPTE.PTEFreeMockTest },
           { name: "PTE Reading", count: examPTE.PTEReading },
           { name: "PTE Listening", count: examPTE.PTEListening },
           { name: "PTE Writing", count: examPTE.PTEWriting },
           { name: "PTE Speaking", count: examPTE.PTESpeaking },
-        ];
+        ]; */
+      case "PTE":
+      case "DUOLINGO":
+      case "TOEFL":
+        return [];
 
       default:
+        return [];
+      /* default:
         return [
           {
             name: "Mini Test",
@@ -100,7 +168,7 @@ const Progress = () => {
             lastScore: band.toFixed(1),
             count: studentExams?.practiceTest,
           },
-        ];
+        ]; */
     }
   };
 
@@ -146,7 +214,11 @@ const Progress = () => {
   };
 
   const classList =
-    category === "IELTS" || category === "PTE"
+    // category === "IELTS" ||
+    // category === "PTE" ||
+    // category === "DUOLINGO" ||
+    // category === "TOEFL"
+    category
       ? [...commonClassList, speakingPracticeClass]
       : commonClassList;
 
@@ -521,6 +593,23 @@ const Progress = () => {
   };
 
   useEffect(() => {
+    /* if (
+      category === "PTE" ||
+      category === "DUOLINGO" ||
+      category === "TOEFL" ||
+      category === "IELTS"
+    ) { */
+    if (category) {
+      setTcyLoading(true);
+      fetchTestData(
+        `/tcyprogressview/?category=${encodeURIComponent(category)}`,
+        setTcyResults
+      ).finally(() => setTcyLoading(false));
+    }
+  }, [category]);
+
+  // Old PTE counts, replaced by the TCY results
+  /* useEffect(() => {
     if (category === "PTE") {
       (async () => {
         try {
@@ -552,7 +641,7 @@ const Progress = () => {
         }
       })();
     }
-  }, [category]);
+  }, [category]); */
 
   useEffect(() => {
     (async () => {
@@ -653,6 +742,22 @@ const Progress = () => {
                         Exams
                       </h4>
                     </div>
+                    {/* IELTS / PTE / Duolingo / TOEFL: TCY test results grid (empty grid when no results) */}
+                    {/* Every category: TCY results grid */}
+                    {/* {(category === "IELTS" ||
+                      category === "PTE" ||
+                      category === "DUOLINGO" ||
+                      category === "TOEFL") && ( */}
+                    {category && (
+                      <div className="mb-5">
+                        <h5 className="mb-3">Practice Exam</h5>
+                        {tcyLoading ? (
+                          <Loading />
+                        ) : (
+                          <Table rowData={tcyResults} columnDefs={tcyColumns} />
+                        )}
+                      </div>
+                    )}
                     <div className="row">
                       {examList.map(({ name, count, lastScore }, index) => (
                         <div

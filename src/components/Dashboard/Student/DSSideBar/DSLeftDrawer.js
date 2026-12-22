@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import ajaxCall from "../../../../helpers/ajaxCall";
+import { openTcyPage } from "../../../../helpers/tcy";
 import { useCheckAuth } from "../../../../hooks/useCheckAuth";
 import {
   Box,
@@ -11,35 +12,28 @@ import {
   ListItemIcon,
   ListItemText,
   ListItemButton,
+  Tooltip,
 } from "@mui/material";
 import MuiDrawer from "@mui/material/Drawer";
 import MuiAppBar from "@mui/material/AppBar";
 import NavBar from "../../../NavBar/NavBar";
 import NoticeBoard from "../Dashboard/NoticeBoard/NoticeBoard";
 import {
-  BookCheck,
   BookCopy,
-  BookHeadphones,
-  CassetteTape,
-  ClipboardMinus,
   LayoutPanelLeft,
   LogOut,
-  Mic,
+  NotebookPen,
   NotepadTextDashed,
-  PcCase,
-  Pencil,
-  Proportions,
-  Ribbon,
-  Scroll,
   Settings,
-  SquarePen,
   UserPen,
-  Videotape,
   WalletCards,
   BookMarked,
+  ClipboardList,
+  CirclePlay,
+  Video,
 } from "lucide-react";
 
-const drawerWidth = 280;
+const drawerWidth = 240;
 
 const openedMixin = (theme) => ({
   width: drawerWidth,
@@ -58,7 +52,7 @@ const closedMixin = (theme) => ({
   overflowX: "hidden",
   width: `calc(${theme.spacing(7)} + 1px)`,
   [theme.breakpoints.up("sm")]: {
-    width: `calc(${theme.spacing(8)} + 1px)`,
+    width: `calc(${theme.spacing(8)} + 12px)`,
   },
 });
 
@@ -100,9 +94,11 @@ const Drawer = styled(MuiDrawer, {
 const DSLeftDrawer = () => {
   const location = useLocation().pathname;
   const category = JSON.parse(localStorage.getItem("course"))?.course_category;
+  const hasTcyCourse = JSON.parse(localStorage.getItem("course"))?.has_tcy_course;
+  const selfStudyOnly = JSON.parse(localStorage.getItem("course"))?.self_study_only;
   const { logoutUser } = useCheckAuth();
 
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [count, setCount] = useState({
     count: 0,
     all_pt_count: 0,
@@ -112,14 +108,15 @@ const DSLeftDrawer = () => {
   });
   const [givenPTCount, setGivenPTCount] = useState(0);
   const [givenFLTCount, setGivenFLTCount] = useState(0);
-  const [, setHovered] = useState(false);
+  // Old hover open / close, replaced by burger click
+  /* const [, setHovered] = useState(false); */
 
   const logout = (event) => {
     event.preventDefault();
     logoutUser();
   };
 
-  const handleMouseEnter = () => {
+  /* const handleMouseEnter = () => {
     setHovered(true);
     if (!open) setOpen(true);
   };
@@ -127,264 +124,84 @@ const DSLeftDrawer = () => {
   const handleMouseLeave = () => {
     setHovered(false);
     if (open) setOpen(false);
-  };
+  }; */
 
-  const menuList =
-    category === "IELTS" || count?.count === 0
-      ? [
-          {
-            name: "Dashboard",
-            icon: <LayoutPanelLeft />,
-            link: "/studentDashboard",
-          },
-          {
-            name: "My Profile",
-            icon: <UserPen />,
-            link: "/studentProfile",
-          },
-          {
-            name: "My Course",
-            icon: <BookCopy />,
-            link: "/studentMyCourse",
-          },
-          {
-            name: "Paper Test",
-            icon: <Scroll />,
-            link: "/paperTest",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Mini Test",
-            icon: <BookCheck />,
-            link: "/mockTest",
-            state: { count: count?.count },
-          },
-          {
-            name: "Practice Test",
-            icon: <Pencil />,
-            link: "/practiceTest",
-            state: {
-              count: count?.practice_test_count,
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Full Length Test",
-            icon: <PcCase />,
-            link: "/fullLengthTest",
-            state: {
-              count: count?.full_length_test_count,
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Diagnostic Test",
-            icon: <NotepadTextDashed />,
-            link: "/diagnosticTest",
-            state: {
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Live Classes",
-            icon: <CassetteTape />,
-            link: "/studentLiveClasses",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Recorded Classes",
-            icon: <Videotape />,
-            link: "/recordedClasses",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Flash Card",
-            icon: <WalletCards />,
-            link: "/flashCard",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Resources",
-            icon: <Proportions />,
-            link: "/resources",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Reports",
-            icon: <ClipboardMinus />,
-            link: "/reports",
-          },
-          {
-            name: "Settings",
-            icon: <Settings />,
-            link: "/studentSettings",
-          },
-          {
-            name: "Logout",
-            icon: <LogOut />,
-            link: "/login",
-          },
-        ]
-      : category === "PTE"
-      ? [
-          {
-            name: "Dashboard",
-            icon: <LayoutPanelLeft />,
-            link: "/studentDashboard",
-          },
-          {
-            name: "My Profile",
-            icon: <UserPen />,
-            link: "/studentProfile",
-          },
-          {
-            name: "My Course",
-            icon: <BookCopy />,
-            link: "/studentMyCourse",
-          },
-          {
-            name: "Free Mock Test",
-            icon: <Ribbon />,
-            link: "/PTE/FreeMockTest",
-          },
-          {
-            name: "PTE Speaking",
-            icon: <Mic />,
-            link: "/PTE/Speaking",
-          },
-          {
-            name: "PTE Writing",
-            icon: <SquarePen />,
-            link: "/PTE/Writing",
-          },
-          {
-            name: "PTE Reading",
-            icon: <PcCase />,
-            link: "/PTE/Reading",
-          },
-          {
-            name: "PTE Listening",
-            icon: <BookHeadphones />,
-            link: "/PTE/Listening",
-          },
-          {
-            name: "Live Classes",
-            icon: <CassetteTape />,
-            link: "/studentLiveClasses",
-          },
-          {
-            name: "Resources",
-            icon: <Proportions />,
-            link: "/resources",
-          },
-          {
-            name: "Recorded Classes",
-            icon: <Videotape />,
-            link: "/recordedClasses",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Flash Card",
-            icon: <WalletCards />,
-            link: "/flashCard",
-          },
-          {
-            name: "Reports",
-            icon: <BookMarked />,
-            link: "/PTE/Dashboard",
-          },
-          {
-            name: "Settings",
-            icon: <Settings />,
-            link: "/studentSettings",
-          },
-          {
-            name: "Logout",
-            icon: <LogOut />,
-            link: "/login",
-          },
-        ]
-      : [
-          {
-            name: "Dashboard",
-            icon: <LayoutPanelLeft />,
-            link: "/studentDashboard",
-          },
-          {
-            name: "My Profile",
-            icon: <UserPen />,
-            link: "/studentProfile",
-          },
-          {
-            name: "My Course",
-            icon: <BookCopy />,
-            link: "/studentMyCourse",
-          },
-          {
-            name: "Paper Test",
-            icon: <Scroll />,
-            link: "/paperTest",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Mini Test",
-            icon: <BookCheck />,
-            link: "/mockTest",
-            state: { count: count?.count },
-          },
-          {
-            name: "Practice Test",
-            icon: <Pencil />,
-            link: "/practiceTest",
-            state: {
-              count: count?.practice_test_count,
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Diagnostic Test",
-            icon: <NotepadTextDashed />,
-            link: "/diagnosticTest",
-            state: {
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Live Classes",
-            icon: <CassetteTape />,
-            link: "/studentLiveClasses",
-          },
-          {
-            name: "Recorded Classes",
-            icon: <ClipboardMinus />,
-            link: "/recordedClasses",
-          },
-          {
-            name: "Flash Card",
-            icon: <WalletCards />,
-            link: "/flashCard",
-          },
-          {
-            name: "Resources",
-            icon: <Proportions />,
-            link: "/resources",
-          },
-          {
-            name: "Reports",
-            icon: <ClipboardMinus />,
-            link: "/reports",
-          },
-          {
-            name: "Settings",
-            icon: <Settings />,
-            link: "/studentSettings",
-          },
-          {
-            name: "Logout",
-            icon: <LogOut />,
-            link: "/login",
-          },
-        ];
+  // Burger click opens / closes the side menu
+  const handleMenuClick = () => setOpen((prev) => !prev);
+
+  // Category changed on the dashboard: re-render to read the saved course again
+  const [, setCourseVersion] = useState(0);
+  useEffect(() => {
+    const onCourseChange = () => setCourseVersion((v) => v + 1);
+    window.addEventListener("courseChange", onCourseChange);
+    return () => window.removeEventListener("courseChange", onCourseChange);
+  }, []);
+
+  const menuList = [
+    {
+      name: "Dashboard",
+      icon: <LayoutPanelLeft />,
+      link: "/studentDashboard",
+    },
+    {
+      name: "My Profile",
+      icon: <UserPen />,
+      link: "/studentProfile",
+    },
+    {
+      name: "My Course",
+      icon: <BookCopy />,
+      link: "/studentMyCourse",
+    },
+    {
+      name: "Practice Exam",
+      icon: <NotebookPen />,
+      disabled: !hasTcyCourse,
+      onClick: () => openTcyPage(category, "/tcypracticetestview/"),
+    },
+    {
+      name: "Exam Reports",
+      icon: <BookMarked />,
+      disabled: !hasTcyCourse,
+      onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
+    },
+    {
+      name: "Diagnostic Test",
+      icon: <NotepadTextDashed />,
+      link: "/diagnosticTest",
+      state: { packageCount: count?.count },
+    },
+    {
+      name: "Live Classes",
+      icon: <Video />,
+      link: "/studentLiveClasses",
+      disabled: selfStudyOnly,
+      state: { packageCount: count?.count },
+    },
+    {
+      name: "Recorded Classes",
+      icon: <CirclePlay />,
+      link: "/recordedClasses",
+      disabled: selfStudyOnly,
+      state: { packageCount: count?.count },
+    },
+    {
+      name: "Flash Card",
+      icon: <WalletCards />,
+      link: "/flashCard",
+      state: { packageCount: count?.count },
+    },
+    {
+      name: "Settings",
+      icon: <Settings />,
+      link: "/studentSettings",
+    },
+    {
+      name: "Logout",
+      icon: <LogOut />,
+      link: "/logout",
+    },
+  ];
 
   useEffect(() => {
     (async () => {
@@ -445,6 +262,8 @@ const DSLeftDrawer = () => {
     })();
   }, [givenFLTCount, givenPTCount, open]);
 
+  const labelStyle = { fontSize: 8, lineHeight: "12px", padding: "0 5px" };
+
   const getLabel = (itemName, count, givenCount) => {
     const countKey = itemName.replace(/ /g, "_").toLowerCase() + "_count";
 
@@ -452,7 +271,7 @@ const DSLeftDrawer = () => {
       if (count?.all_pt_count === -1)
         return <span className="dashboard__label bg-success">All</span>;
       if (givenCount === count?.practice_test_count + givenCount)
-        return <span className="dashboard__label bg-danger">N/A</span>;
+        return <span className="dashboard__label bg-danger" style={labelStyle}>N/A</span>;
       return (
         <span className="dashboard__label">{count?.practice_test_count}</span>
       );
@@ -462,7 +281,7 @@ const DSLeftDrawer = () => {
       if (count?.all_flt_count === -1)
         return <span className="dashboard__label bg-success">All</span>;
       if (givenCount === count?.full_length_test_count + givenCount)
-        return <span className="dashboard__label bg-danger">N/A</span>;
+        return <span className="dashboard__label bg-danger" style={labelStyle}>N/A</span>;
       return (
         <span className="dashboard__label">
           {count?.full_length_test_count}
@@ -480,8 +299,7 @@ const DSLeftDrawer = () => {
         <div className="fixing-navbar-at-top-side">
           <NavBar
             showNavBar={true}
-            handleMouseEnter={handleMouseEnter}
-            handleMouseLeave={handleMouseLeave}
+            handleMenuClick={handleMenuClick}
           />
         </div>
       </AppBar>
@@ -493,8 +311,6 @@ const DSLeftDrawer = () => {
             backgroundColor: "#ebf2f5",
           },
         }}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
       >
         <Box sx={{ overflow: "auto", mt: 8 }}>
           <List>
@@ -514,19 +330,41 @@ const DSLeftDrawer = () => {
                       ? "active admin__menu"
                       : "admin__menu"
                   }
-                  to={item.link}
-                  onClick={item.name === "Logout" ? logout : () => {}}
+                  to={item.link || location}
+                  onClick={
+                    item.onClick
+                      ? (e) => {
+                          e.preventDefault();
+                          if (!item.disabled) item.onClick();
+                        }
+                      : item.disabled
+                      ? (e) => e.preventDefault()
+                      : item.name === "Logout"
+                      ? logout
+                      : () => {}
+                  }
                   state={item?.state}
                   style={{
                     textDecoration: "none",
                     color: location === item.link ? "#01579b" : "#000",
+                    ...(item.disabled && {
+                      opacity: 0.5,
+                      cursor: "not-allowed",
+                    }),
                   }}
                 >
+                  <Tooltip
+                    title={open ? "" : item.name}
+                    placement="right"
+                    componentsProps={{ tooltip: { sx: { fontSize: 14 } } }}
+                  >
                   <ListItemButton
                     sx={{
                       minHeight: 50,
-                      justifyContent: open ? "initial" : "center",
-                      px: 4,
+                      justifyContent: "initial",
+                      px: open ? 4 : 2.5,
+                      pl: "22px",
+                      pr: open ? 4 : 2.5,
                     }}
                   >
                     <ListItemIcon
@@ -546,7 +384,11 @@ const DSLeftDrawer = () => {
                       <>
                         <ListItemText
                           className="side-navbar-rexr-color-common admin__menu__title"
-                          primary={item.name}
+                          primary={
+                            <span style={{ whiteSpace: "nowrap" }}>
+                              {item.name}
+                            </span>
+                          }
                         />
                         {getLabel(
                           item.name,
@@ -558,6 +400,7 @@ const DSLeftDrawer = () => {
                       </>
                     )}
                   </ListItemButton>
+                  </Tooltip>
                 </Link>
               </ListItem>
             ))}

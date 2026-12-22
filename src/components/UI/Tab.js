@@ -15,8 +15,16 @@ const Tab = ({ tabs, activeTab, handleTabChange }) => {
                 activeTab === tab.name ? "active" : ""
               }`}
               onClick={() => handleTabChange(tab.name)}
+              disabled={tab.disabled}
+              style={
+                tab.disabled
+                  ? { opacity: 0.5, cursor: "not-allowed" }
+                  : undefined
+              }
             >
-              {tab.name}
+              <span style={{ whiteSpace: "nowrap" }}>
+                {tab.name}
+              </span>
             </button>
           </li>
         ))}

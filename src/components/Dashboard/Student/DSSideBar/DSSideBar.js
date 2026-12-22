@@ -1,33 +1,29 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import ajaxCall from "../../../../helpers/ajaxCall";
+import { openTcyPage } from "../../../../helpers/tcy";
 import { useCheckAuth } from "../../../../hooks/useCheckAuth";
 import NoticeBoard from "../Dashboard/NoticeBoard/NoticeBoard";
 import {
-  BookCheck,
   BookCopy,
-  BookHeadphones,
-  CassetteTape,
-  ClipboardMinus,
   LayoutPanelLeft,
   LogOut,
-  Mic,
+  NotebookPen,
   NotepadTextDashed,
-  PcCase,
-  Pencil,
-  Proportions,
-  Scroll,
   Settings,
-  SquarePen,
   UserPen,
-  Videotape,
   WalletCards,
   BookMarked,
+  ClipboardList,
+  CirclePlay,
+  Video,
 } from "lucide-react";
 
 const DSSidebar = () => {
   const location = useLocation().pathname;
   const category = JSON.parse(localStorage.getItem("course"))?.course_category;
+  const hasTcyCourse = JSON.parse(localStorage.getItem("course"))?.has_tcy_course;
+  const selfStudyOnly = JSON.parse(localStorage.getItem("course"))?.self_study_only;
   const { logoutUser } = useCheckAuth();
 
   const [count, setCount] = useState({
@@ -49,257 +45,71 @@ const DSSidebar = () => {
     logoutUser();
   };
 
-  const menuList =
-    category === "IELTS" || count?.count === 0
-      ? [
-          {
-            name: "Dashboard",
-            icon: <LayoutPanelLeft />,
-            link: "/studentDashboard",
-          },
-          {
-            name: "My Profile",
-            icon: <UserPen />,
-            link: "/studentProfile",
-          },
-          {
-            name: "My Course",
-            icon: <BookCopy />,
-            link: "/studentMyCourse",
-          },
-          {
-            name: "Paper Test",
-            icon: <Scroll />,
-            link: "/paperTest",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Mini Test",
-            icon: <BookCheck />,
-            link: "/mockTest",
-            state: { count: count?.count },
-          },
-          {
-            name: "Practice Test",
-            icon: <Pencil />,
-            link: "/practiceTest",
-            state: {
-              count: count?.practice_test_count,
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Full Length Test",
-            icon: <PcCase />,
-            link: "/fullLengthTest",
-            state: {
-              count: count?.full_length_test_count,
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Diagnostic Test",
-            icon: <NotepadTextDashed />,
-            link: "/diagnosticTest",
-            state: {
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Live Classes",
-            icon: <CassetteTape />,
-            link: "/studentLiveClasses",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Recorded Classes",
-            icon: <Videotape />,
-            link: "/recordedClasses",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Flash Card",
-            icon: <WalletCards />,
-            link: "/flashCard",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Resources",
-            icon: <Proportions />,
-            link: "/resources",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Reports",
-            icon: <ClipboardMinus />,
-            link: "/reports",
-          },
-          {
-            name: "Settings",
-            icon: <Settings />,
-            link: "/studentSettings",
-          },
-          {
-            name: "Logout",
-            icon: <LogOut />,
-            link: "/login",
-          },
-        ]
-      : category === "PTE"
-      ? [
-          {
-            name: "Dashboard",
-            icon: <LayoutPanelLeft />,
-            link: "/studentDashboard",
-          },
-          {
-            name: "My Profile",
-            icon: <UserPen />,
-            link: "/studentProfile",
-          },
-          {
-            name: "My Course",
-            icon: <BookCopy />,
-            link: "/studentMyCourse",
-          },
-          {
-            name: "PTE Speaking",
-            icon: <Mic />,
-            link: "/PTE/Speaking",
-          },
-          {
-            name: "PTE Writing",
-            icon: <SquarePen />,
-            link: "/PTE/Writing",
-          },
-          {
-            name: "PTE Reading",
-            icon: <PcCase />,
-            link: "/PTE/Reading",
-          },
-          {
-            name: "PTE Listening",
-            icon: <BookHeadphones />,
-            link: "/PTE/Listening",
-          },
-          {
-            name: "Live Classes",
-            icon: <CassetteTape />,
-            link: "/studentLiveClasses",
-          },
-          {
-            name: "Resources",
-            icon: <Proportions />,
-            link: "/resources",
-          },
-          {
-            name: "Recorded Classes",
-            icon: <Videotape />,
-            link: "/recordedClasses",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Flash Card",
-            icon: <WalletCards />,
-            link: "/flashCard",
-          },
-          {
-            name: "Reports",
-            icon: <BookMarked />,
-            link: "/PTE/Dashboard",
-          },
-          {
-            name: "Settings",
-            icon: <Settings />,
-            link: "/studentSettings",
-          },
-          {
-            name: "Logout",
-            icon: <LogOut />,
-            link: "/login",
-          },
-        ]
-      : [
-          {
-            name: "Dashboard",
-            icon: <LayoutPanelLeft />,
-            link: "/studentDashboard",
-          },
-          {
-            name: "My Profile",
-            icon: <UserPen />,
-            link: "/studentProfile",
-          },
-          {
-            name: "My Course",
-            icon: <BookCopy />,
-            link: "/studentMyCourse",
-          },
-          {
-            name: "Paper Test",
-            icon: <Scroll />,
-            link: "/paperTest",
-            state: { packageCount: count?.count },
-          },
-          {
-            name: "Mini Test",
-            icon: <BookCheck />,
-            link: "/mockTest",
-            state: { count: count?.count },
-          },
-          {
-            name: "Practice Test",
-            icon: <Pencil />,
-            link: "/practiceTest",
-            state: {
-              count: count?.practice_test_count,
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Diagnostic Test",
-            icon: <NotepadTextDashed />,
-            link: "/diagnosticTest",
-            state: {
-              packageCount: count?.count,
-            },
-          },
-          {
-            name: "Live Classes",
-            icon: <CassetteTape />,
-            link: "/studentLiveClasses",
-          },
-          {
-            name: "Recorded Classes",
-            icon: <ClipboardMinus />,
-            link: "/recordedClasses",
-          },
-          {
-            name: "Flash Card",
-            icon: <WalletCards />,
-            link: "/flashCard",
-          },
-          {
-            name: "Resources",
-            icon: <Proportions />,
-            link: "/resources",
-          },
-          {
-            name: "Reports",
-            icon: <ClipboardMinus />,
-            link: "/reports",
-          },
-          {
-            name: "Settings",
-            icon: <Settings />,
-            link: "/studentSettings",
-          },
-          {
-            name: "Logout",
-            icon: <LogOut />,
-            link: "/login",
-          },
-        ];
+  const menuList = [
+    {
+      name: "Dashboard",
+      icon: <LayoutPanelLeft />,
+      link: "/studentDashboard",
+    },
+    {
+      name: "My Profile",
+      icon: <UserPen />,
+      link: "/studentProfile",
+    },
+    {
+      name: "My Course",
+      icon: <BookCopy />,
+      link: "/studentMyCourse",
+    },
+    {
+      name: "Practice Exam",
+      icon: <NotebookPen />,
+      disabled: !hasTcyCourse,
+      onClick: () => openTcyPage(category, "/tcypracticetestview/"),
+    },
+    {
+      name: "Exam Reports",
+      icon: <BookMarked />,
+      disabled: !hasTcyCourse,
+      onClick: () => openTcyPage(category, "/tcytesthistoryview/"),
+    },
+    {
+      name: "Diagnostic Test",
+      icon: <NotepadTextDashed />,
+      link: "/diagnosticTest",
+      state: { packageCount: count?.count },
+    },
+    {
+      name: "Live Classes",
+      icon: <Video />,
+      link: "/studentLiveClasses",
+      disabled: selfStudyOnly,
+      state: { packageCount: count?.count },
+    },
+    {
+      name: "Recorded Classes",
+      icon: <CirclePlay />,
+      link: "/recordedClasses",
+      disabled: selfStudyOnly,
+      state: { packageCount: count?.count },
+    },
+    {
+      name: "Flash Card",
+      icon: <WalletCards />,
+      link: "/flashCard",
+      state: { packageCount: count?.count },
+    },
+    {
+      name: "Settings",
+      icon: <Settings />,
+      link: "/studentSettings",
+    },
+    {
+      name: "Logout",
+      icon: <LogOut />,
+      link: "/logout",
+    },
+  ];
 
   useEffect(() => {
     (async () => {
@@ -429,12 +239,31 @@ const DSSidebar = () => {
                       ? "active admin__menu"
                       : "admin__menu"
                   }
-                  to={item.link}
-                  onClick={item.name === "Logout" ? logout : () => {}}
+                  to={item.link || location}
+                  onClick={
+                    item.onClick
+                      ? (e) => {
+                          e.preventDefault();
+                          if (!item.disabled) item.onClick();
+                        }
+                      : item.disabled
+                      ? (e) => e.preventDefault()
+                      : item.name === "Logout"
+                      ? logout
+                      : () => {}
+                  }
                   state={item?.state}
+                  style={
+                    item.disabled
+                      ? { opacity: 0.5, cursor: "not-allowed" }
+                      : undefined
+                  }
                 >
                   <div className="admin__menu__icon">{item.icon}</div>
-                  <div className="side-navbar-rexr-color-common admin__menu__title">
+                  <div
+                    className="side-navbar-rexr-color-common admin__menu__title"
+                    style={item.onClick ? { whiteSpace: "nowrap" } : undefined}
+                  >
                     {item.name}
                   </div>
                   {getLabel(

@@ -55,6 +55,16 @@ const columns = [
     filter: true,
   },
   {
+    headerName: "Total TCY Item-wise Test",
+    field: "item_wise_test_count",
+    filter: true,
+  },
+  {
+    headerName: "Total TCY Mini Test",
+    field: "mini_test_count",
+    filter: true,
+  },
+  {
     headerName: "Total Group Doubt Solving",
     field: "group_doubt_solving_count",
     filter: true,

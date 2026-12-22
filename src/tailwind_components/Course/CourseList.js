@@ -17,11 +17,26 @@ const COURSE_DELIVERY_TAGS = {
   },
 };
 
+const DELIVERY_TABS = [
+  { key: "", label: "All" },
+  { key: "SELF-STUDY", label: COURSE_DELIVERY_TAGS["SELF-STUDY"].label },
+  { key: "TAUGHT", label: COURSE_DELIVERY_TAGS.TAUGHT.label },
+];
+
 const CourseList = ({ selectedCategory = "", searchTerm = "" }) => {
   const location = useLocation();
   const category = selectedCategory || location.state?.category || "";
   const [courseList, setCouresList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [deliveryTab, setDeliveryTab] = useState("");
+
+  const filteredCourses = deliveryTab
+    ? courseList.filter(({ course_delivery }) => course_delivery === deliveryTab)
+    : courseList;
+
+  useEffect(() => {
+    setDeliveryTab("");
+  }, [category]);
 
   useEffect(() => {
     setIsLoading(true);
@@ -90,26 +105,41 @@ const CourseList = ({ selectedCategory = "", searchTerm = "" }) => {
           </div>
         </div>
 
-        {courseList && courseList.length > 0 ? (
+        {/* Course delivery filter: All / Self-Study / Taught */}
+        <div className="flex gap-6 border-b border-neutral-400 mb-6">
+          {DELIVERY_TABS.map(({ key, label }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setDeliveryTab(key)}
+              className={`pb-2 -mb-px border-b-[4px] text-base transition-colors duration-200 ${
+                deliveryTab === key
+                  ? "text-primary-600 border-primary-600 font-bold"
+                  : "text-neutral-800 border-transparent font-semibold hover:text-primary-600"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {filteredCourses.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {courseList.map((course, index) => {
+            {filteredCourses.map((course, index) => {
               const deliveryTag = COURSE_DELIVERY_TAGS[course.course_delivery];
 
               return (
               <div
                 key={course.id}
-                className="group bg-white rounded-xl overflow-hidden border border-neutral-200 shadow-card hover:shadow-card-hover hover:border-primary-200 transition-all duration-300 transform hover:-translate-y-1"
+                className="group bg-white rounded-xl overflow-hidden border border-neutral-200 shadow-card hover:shadow-card-hover hover:border-primary-200 transition-all duration-300 transform hover:-translate-y-1 flex flex-col"
               >
                 <div
-                  className={`h-48 relative overflow-hidden ${getGradientClass(
-                    index
-                  )}`}
+                  className="h-48 relative overflow-hidden bg-neutral-200"
                 >
-                  <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors duration-300" />
                   <img
                     src={course.Course_Thumbnail}
                     alt={course.Course_Title}
-                    className="w-full h-full object-cover absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 group-hover:scale-110 transition-transform duration-300"
+                    className="w-full h-full object-contain absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"
                   />
                   {deliveryTag && (
                     <span
@@ -121,18 +151,22 @@ const CourseList = ({ selectedCategory = "", searchTerm = "" }) => {
                   )}
                 </div>
 
-                <div className="p-6">
+                <div className="p-6 flex flex-col flex-1">
                   <h3 className="font-semibold text-lg mb-3 text-neutral-800 group-hover:text-primary-600 transition-colors duration-300">
                     {course.Course_Title}
                   </h3>
-                  <div className="flex items-center text-sm text-neutral-800 mb-3">
+                  <div
+                    className={`flex items-center text-sm text-neutral-800 mb-3 ${
+                      course?.total_lesson ? "" : "invisible"
+                    }`}
+                  >
                     <Clock size={16} className="mr-2" />
                     <span>{formatDuration(course?.total_duration)}</span>
                     <span className="mx-2">•</span>
                     <span>{course?.total_lesson} Lessons</span>
                   </div>
 
-                  <div className="flex items-center mb-4 pt-3 border-t border-neutral-100">
+                  <div className="flex items-center mb-4 pt-3 border-t border-neutral-100 mt-auto">
                     <span className="text-sm text-neutral-800 ml-2">
                       Language: {course.Language?.name}
                     </span>
@@ -146,7 +180,8 @@ const CourseList = ({ selectedCategory = "", searchTerm = "" }) => {
                       View Details
                     </Link>
                   </div>
-                  <div className="flex mt-2 gap-2">
+                  {/* Free Practice Test and Diagnostic Test buttons hidden (same as the IELTS list) */}
+                  {/* <div className="flex mt-2 gap-2">
                     <Link
                       to="/login"
                       className="block w-full text-center bg-primary-50 text-primary-700 py-2.5 rounded-xl hover:bg-primary-100 transition-colors duration-300 font-small border border-primary-600"
@@ -159,7 +194,7 @@ const CourseList = ({ selectedCategory = "", searchTerm = "" }) => {
                     >
                       Diagnostic Test
                     </Link>
-                  </div>
+                  </div> */}
                 </div>
               </div>
               );
@@ -167,20 +202,14 @@ const CourseList = ({ selectedCategory = "", searchTerm = "" }) => {
           </div>
         ) : (
           <div className="bg-white rounded-2xl p-6 text-center border border-neutral-200 shadow-card">
-            {["GRE", "GMAT", "PTE", "DUOLINGO", "TOEFL"].includes(category) ? (
-              <div>
-                <h2 className="text-2xl font-bold text-neutral-800 mb-2">
-                  Coming Soon <span className="text-primary-800">🚀</span>
-                </h2>
-                <p className="text-neutral-800 text-lg">
-                  Exciting content is on its way! Stay tuned for updates.
-                </p>
-              </div>
-            ) : (
-              <div className="text-center text-lg font-semibold text-red-600">
-                No Courses Available !!
-              </div>
-            )}
+            <div>
+              <h2 className="text-2xl font-bold text-neutral-800 mb-2">
+                Coming Soon <span className="text-primary-800">🚀</span>
+              </h2>
+              <p className="text-neutral-800 text-lg">
+                Exciting content is on its way! Stay tuned for updates.
+              </p>
+            </div>
           </div>
         )}
       </div>
