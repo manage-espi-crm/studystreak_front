@@ -1,45 +1,34 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState } from "react";
 import { toast } from "react-toastify";
 import moment from "moment";
 import Table from "../../../UI/Table";
 import Loading from "../../../UI/Loading";
 import ajaxCall from "../../../../helpers/ajaxCall";
+import { Spinner } from "react-bootstrap";
+import { CalendarPlus } from "lucide-react";
+import ActionIconButton from "./ActionIconButton";
 
-const ClassList = ({ count, classes, isLoading, message, classType }) => {
+const textCell = (params) => {
+  const text = params.valueFormatted || params.value || "-";
+  return (
+    <div className="text-truncate" title={text}>
+      {text}
+    </div>
+  );
+};
+
+const ClassList = ({
+  count,
+  classes,
+  isLoading,
+  message,
+  classType,
+  onBookingChange,
+  showClassType,
+}) => {
   const [isBooking, setIsBooking] = useState(false);
-  const [bookedCount, setBookedCount] = useState(0);
   const [bookingSlotId, setBookingSlotId] = useState(null);
   const studentId = JSON.parse(localStorage.getItem("StudentID"));
-
-  const fetchBookedCount = useCallback(async () => {
-    try {
-      const response = await ajaxCall(
-        `/student/${studentId}/live-classes/?live_class_type=${classType}`,
-        {
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${
-              JSON.parse(localStorage.getItem("loginInfo"))?.accessToken
-            }`,
-          },
-          method: "GET",
-        },
-        8000
-      );
-      if (response.status === 200) {
-        setBookedCount(response?.data?.live_class_id?.length);
-      } else {
-        console.log("error");
-      }
-    } catch (error) {
-      console.log("error:", error);
-    }
-  }, [classType, studentId]);
-
-  useEffect(() => {
-    fetchBookedCount();
-  }, [classType, fetchBookedCount, studentId]);
 
   const handleEnrollNow = async (id) => {
     const data = JSON.stringify({
@@ -64,10 +53,11 @@ const ClassList = ({ count, classes, isLoading, message, classType }) => {
       );
       if (response.status === 200) {
         toast.success("Slot Booked Successfully");
-        // Update the booked count by fetching the latest count
-        fetchBookedCount();
+        onBookingChange();
       } else if (response.status === 400) {
-        toast.error(response?.data?.message);
+        toast.error(response?.data?.message, {
+          style: { whiteSpace: "pre-line" },
+        });
       }
     } catch (error) {
       console.log("error", error);
@@ -78,43 +68,9 @@ const ClassList = ({ count, classes, isLoading, message, classType }) => {
   };
 
   const bookCount = async (id) => {
-    if (count !== -1 && bookedCount >= count) {
-      toast.error(
-        `You Do Not Have ${classType} Class Available, Please Upgrade Package !!`
-      );
-      return;
-    }
-
     setIsBooking(true);
     setBookingSlotId(id);
-    try {
-      const response = await ajaxCall(
-        `/add-bookslot/${id}/`,
-        {
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${
-              JSON.parse(localStorage.getItem("loginInfo"))?.accessToken
-            }`,
-          },
-          method: "POST",
-        },
-        8000
-      );
-      if (response.status === 200) {
-        handleEnrollNow(id);
-      } else if (response.status === 400) {
-        toast.error(response.data.message);
-      } else {
-        toast.error(response.data.message);
-      }
-    } catch (error) {
-      console.log("error", error);
-    } finally {
-      setIsBooking(false);
-      setBookingSlotId(null);
-    }
+    handleEnrollNow(id);
   };
 
   const handleBook = (params) => {
@@ -136,64 +92,76 @@ const ClassList = ({ count, classes, isLoading, message, classType }) => {
 
     const isButtonEnabled = isTimeValid;
 
+    const bookingThis = isBooking && bookingSlotId === id;
     return (
-      <button
-        className="take-test"
-        onClick={() => bookCount(id)}
-        disabled={!isButtonEnabled || (isBooking && bookingSlotId === id)}
-        style={{ opacity: !isButtonEnabled ? 0.5 : 1 }}
-      >
-        {isBooking && bookingSlotId === id ? "Booking..." : "Book Slot"}
-      </button>
+      <div className="d-flex align-items-center h-100">
+        <ActionIconButton
+          type="book"
+          title={isButtonEnabled ? "Book this slot" : "Booking not available"}
+          onClick={() => bookCount(id)}
+          disabled={!isButtonEnabled || bookingThis}
+        >
+          {bookingThis ? <Spinner animation="border" size="sm" /> : <CalendarPlus size={16} />}
+        </ActionIconButton>
+      </div>
     );
   };
 
   const columns = [
     {
       headerName: "Book Slot",
+      colId: "book_slot",
       cellRenderer: handleBook,
-      width: 190,
+      flex: 0,
+      width: 110,
+      minWidth: 110,
     },
-    { headerName: "Meeting Title", field: "meeting_title" },
-    { headerName: "Description", field: "meeting_description" },
+    {
+      headerName: "Class Type",
+      field: "class_type_name",
+      cellRenderer: textCell,
+      hide: !showClassType,
+    },
+    { headerName: "Meeting Title", field: "meeting_title", cellRenderer: textCell },
+    { headerName: "Description", field: "meeting_description", cellRenderer: textCell },
     {
       headerName: "Start Date",
       field: "start_time",
-      cellRenderer: (params) => moment(params.value).format("lll"),
+      valueFormatter: (params) => moment(params.value).format("lll"),
+      cellRenderer: textCell,
     },
     {
       headerName: "End Date",
       field: "end_time",
-      cellRenderer: (params) => moment(params.value).format("lll"),
+      valueFormatter: (params) => moment(params.value).format("lll"),
+      cellRenderer: textCell,
     },
     {
       headerName: "Batch Name",
-      field: "select_batch",
-      cellRenderer: (params) => (
-        <div>
-          {params.data.select_batch
-            ?.map((item) => item.batch_name)
-            .join(", ") || "-"}
-        </div>
-      ),
+      valueGetter: (params) =>
+        params.data.select_batch?.map((item) => item.batch_name).join(", "),
+      cellRenderer: textCell,
     },
     {
       headerName: "Course Name",
-      field: "select_course",
-      cellRenderer: (params) => (
-        <div>
-          {params.data.select_course
-            ?.map((item) => item.Course_Title)
-            .join(", ") || "-"}
-        </div>
-      ),
+      field: "course_names",
+      cellRenderer: textCell,
     },
-  ];
+    {
+      headerName: "Package Name",
+      field: "package_names",
+      cellRenderer: textCell,
+    },
+  ].map((column) => ({ flex: 1, minWidth: 160, ...column }));
+
+  const bookableClasses = classes.filter(
+    (item) => !moment(item.end_time).isBefore(moment(), "day")
+  );
 
   return isLoading ? (
     <Loading />
-  ) : classes.length > 0 ? (
-    <Table rowData={classes} columnDefs={columns} />
+  ) : bookableClasses.length > 0 ? (
+    <Table rowData={bookableClasses} columnDefs={columns} />
   ) : (
     <h5 className="text-center text-danger">{message}</h5>
   );

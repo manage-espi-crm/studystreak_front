@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { /* CalendarClock, */ LogOut } from "lucide-react";
+import { /* CalendarClock, */ CassetteTape, LogOut } from "lucide-react";
 import { useCheckAuth } from "../../../../hooks/useCheckAuth";
 
 const menuList = [
@@ -12,13 +12,17 @@ const menuList = [
   //   link: "/faculty-slots",
   // },
   {
+    name: "Live Class",
+    icon: <CassetteTape />,
+    link: "/faculty-liveClass",
+  },
+  {
     name: "Logout",
     icon: <LogOut />,
     link: "/login",
   },
 ];
 
-// Faculty side menu (mobile): Logout only
 const DFSideBar = () => {
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [showMobileNavBtn, setShowMobileNavBtn] = useState(true);

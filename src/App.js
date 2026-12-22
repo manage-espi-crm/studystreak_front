@@ -104,6 +104,7 @@ import TSlot from "./components/Dashboard/Tutor/Slot/Slot";
 
 import FacultyDashboard from "./components/Dashboard/Faculty/Dashboard/FacultyDashboard";
 import FSlot from "./components/Dashboard/Faculty/Slot/Slot";
+import FLiveClass from "./components/Dashboard/Faculty/LiveClass/LiveClass";
 
 //------------------------> Exam <------------------------------------------
 
@@ -298,6 +299,10 @@ const App = () => {
               Component={withBootstrap(FacultyDashboard)}
             />
             <Route path="/faculty-slots" Component={withBootstrap(FSlot)} />
+            <Route
+              path="/faculty-liveClass"
+              Component={withBootstrap(FLiveClass)}
+            />
           </Route>
 
           <Route element={<StudentNavBarRoute isProtected={true} />}>

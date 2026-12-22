@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import moment from "moment";
 import { Link } from "react-router-dom";
 import ajaxCall from "../../../../../helpers/ajaxCall";
+import { joinLiveClass } from "../../Classes/joinLiveClass";
 
 const UpCommingRegularLiveClass = () => {
   const [upcomingClass, setUpcomingClass] = useState({});
@@ -15,8 +16,9 @@ const UpCommingRegularLiveClass = () => {
   useEffect(() => {
     const fetchUpcomingClassData = async () => {
       try {
+        const category = JSON.parse(localStorage.getItem("course"))?.course_category || "";
         const response = await ajaxCall(
-          "/liveclass/studentonly/?liveClassType=Regular Class",
+          `/liveclass/studentonly/?liveClassType=Regular Class&category=${encodeURIComponent(category)}`,
           {
             headers: {
               Accept: "application/json",
@@ -31,9 +33,8 @@ const UpCommingRegularLiveClass = () => {
         );
         if (response?.status === 200) {
           console.log("Regular Classes Data:", response?.data);
-          // Find the next upcoming class (where start_time is in the future - hasn't started yet)
           const upcomingClasses = response?.data
-            ?.filter((cls) => moment(cls.start_time).isAfter(now))
+            ?.filter((cls) => moment(cls.end_time).isAfter(now))
             .sort((a, b) => moment(a.start_time).diff(moment(b.start_time)));
           
           console.log("Upcoming Regular Classes:", upcomingClasses);
@@ -85,6 +86,10 @@ const UpCommingRegularLiveClass = () => {
               to={upcomingClass?.join_url}
               target="_blank"
               className="text-decoration-none"
+              onClick={(event) => {
+                event.preventDefault();
+                joinLiveClass(upcomingClass.id, upcomingClass.join_url);
+              }}
             >
               <div>Join now {">>"}</div>
             </Link>

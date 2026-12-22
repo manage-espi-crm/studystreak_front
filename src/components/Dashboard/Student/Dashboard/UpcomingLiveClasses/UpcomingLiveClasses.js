@@ -1,6 +1,7 @@
 import moment from "moment";
 import React, { useEffect, useState } from "react";
 import ajaxCall from "../../../../../helpers/ajaxCall";
+import { joinLiveClass } from "../../Classes/joinLiveClass";
 import { Link } from "react-router-dom";
 
 const UpcomingLiveClasses = () => {
@@ -13,8 +14,9 @@ const UpcomingLiveClasses = () => {
   useEffect(() => {
     const fetchUpcomingClassData = async () => {
       try {
+        const category = JSON.parse(localStorage.getItem("course"))?.course_category || "";
         const response = await ajaxCall(
-          `/student/upcoming-class/others/`,
+          `/student/upcoming-class/others/?category=${encodeURIComponent(category)}`,
           {
             headers: {
               Accept: "application/json",
@@ -72,6 +74,10 @@ const UpcomingLiveClasses = () => {
               to={upcomingClass?.join_url}
               target="_blank"
               className="text-decoration-none"
+              onClick={(event) => {
+                event.preventDefault();
+                joinLiveClass(upcomingClass.id, upcomingClass.join_url);
+              }}
             >
               <div>Join now {">>"}</div>
             </Link>

@@ -8,6 +8,9 @@ const DateRange = ({
   selectedDate,
   onChange,
   highlightedRanges,
+  greyPastDates = false,
+  // dot on days with available slot
+  dotRanges = [],
   ...rest
 }) => {
   const isDateInRange = (date, range) => {
@@ -31,6 +34,26 @@ const DateRange = ({
     return moment(date).isBefore(moment(), "day");
   };
 
+  const getDayClass = (date) => {
+    if (type !== "Recorded Classes" && !greyPastDates && isBeforeCurrentDate(date)) {
+      return "greyed-day";
+    }
+    if (greyPastDates && isBeforeCurrentDate(date) && !isSelectedDate(date)) {
+      return highlightedRanges?.some((range) => isDateInRange(date, range))
+        ? "greyed-day"
+        : undefined;
+    }
+    if (isCurrentDate(date)) {
+      return "current-day";
+    }
+    if (isSelectedDate(date)) {
+      return "selected-day";
+    }
+    return highlightedRanges?.some((range) => isDateInRange(date, range))
+      ? "highlighted-day"
+      : undefined;
+  };
+
   return (
     <ReactDatePicker
       selected={selectedDate}
@@ -51,18 +74,10 @@ const DateRange = ({
         })),
       ]}
       dayClassName={(date) => {
-        if (type !== "Recorded Classes" && isBeforeCurrentDate(date)) {
-          return "greyed-day";
-        }
-        if (isCurrentDate(date)) {
-          return "current-day";
-        }
-        if (isSelectedDate(date)) {
-          return "selected-day";
-        }
-        return highlightedRanges?.some((range) => isDateInRange(date, range))
-          ? "highlighted-day"
-          : undefined;
+        const dayClass = getDayClass(date);
+        const hasDot =
+          !isBeforeCurrentDate(date) && dotRanges.some((range) => isDateInRange(date, range));
+        return hasDot ? `${dayClass || ""} slot-day` : dayClass;
       }}
     />
   );

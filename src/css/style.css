@@ -16968,6 +16968,34 @@ body .select-search-container .select-search-is-selected {
   color: white !important;
 }
 
+/* live class form: locked field, grey box with readable text */
+body .live-class-locked input:disabled,
+body .live-class-locked .select-search-container .select-search-input {
+  background-color: #dde1e6;
+  border-color: #b8bfc7;
+  color: #333;
+  -webkit-text-fill-color: #333;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* available slot dot */
+.slot-day {
+  position: relative;
+}
+
+.slot-day::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: white;
+}
+
 .flt-band-card {
   flex: 1;
   padding: 20px;

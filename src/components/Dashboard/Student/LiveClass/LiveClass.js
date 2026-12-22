@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import DSSidebar from "../DSSideBar/DSSideBar";
 import DateRange from "../../../UI/DateRangePicker";
@@ -11,21 +11,18 @@ import Webinar from "../Webinar/Webinar";
 import TutorSupport from "../TutorSpport/TutorSupport";
 import Counselling from "../Counselling/Counselling";
 import moment from "moment";
+import { classDayRanges } from "../Classes/filterByDateRange";
 import StatusBox from "../Classes/StatusBox";
 import BuyCourse from "../BuyCourse/BuyCourse";
+import AllClasses from "../AllClasses/AllClasses";
 
 const LiveClass = () => {
   const location = useLocation();
-  const category = JSON.parse(localStorage.getItem("course"))?.course_category;
 
   const liveClasses = [
+    "All",
     "Regular",
-    ...(category === "IELTS" ||
-    category === "PTE" ||
-    category === "DUOLINGO" ||
-    category === "TOEFL"
-      ? ["Speaking Practice"]
-      : []),
+    "Speaking Practice",
     "Group Doubt",
     "One To One Doubt",
     "Tutor Support",
@@ -49,14 +46,18 @@ const LiveClass = () => {
   const [tutorSupportData, setTutorSupportData] = useState([]);
   const [webinarData, setWebinarData] = useState([]);
   const [counsellingData, setCounsellingData] = useState([]);
+  const [allClassData, setAllClassData] = useState([]);
   const [highlightedRanges, setHighlightedRanges] = useState([]);
+  const [dotRanges, setDotRanges] = useState([]);
 
   const [activeTab, setActiveTab] = useState(() => {
     const tab = location?.state?.activeTab;
-    return liveClasses.includes(tab) ? tab : "Regular";
+    return liveClasses.includes(tab) ? tab : "All";
   });
 
-  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useState(
+    location?.state?.date ? new Date(location.state.date) : new Date()
+  );
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
@@ -92,16 +93,40 @@ const LiveClass = () => {
         case "Counselling":
           data = counsellingData;
           break;
+        case "All":
+          data = allClassData;
+          break;
         default:
           data = [];
       }
 
-      const ranges = data.map((item) => ({
-        start: moment(item.start_time).toDate(),
-        end: moment(item.end_time).toDate(),
-      }));
+      const ranges = data
+        .filter(
+          (item) =>
+            activeTab === "Regular" ||
+            item.liveclasstype === "Regular Class" ||
+            !moment(item.end_time).isBefore(moment(), "day") ||
+            solvingClassBook?.some((booked) => booked.id === item.id)
+        )
+        .flatMap((item) =>
+          classDayRanges(item.start_time, item.end_time, item.class_dates)
+        );
 
       setHighlightedRanges(ranges);
+
+      let slotRanges = [];
+      if (activeTab !== "Regular") {
+        const openClasses = data.filter(
+          (item) =>
+            item.liveclasstype !== "Regular Class" &&
+            !solvingClassBook?.some((booked) => booked.id === item.id) &&
+            !moment().isAfter(item.start_time)
+        );
+        slotRanges = openClasses.flatMap((item) =>
+          classDayRanges(item.start_time, item.end_time, item.class_dates)
+        );
+      }
+      setDotRanges(slotRanges);
     };
 
     updateHighlightedRanges();
@@ -114,9 +139,11 @@ const LiveClass = () => {
     tutorSupportData,
     webinarData,
     counsellingData,
+    allClassData,
+    solvingClassBook,
   ]);
 
-  useEffect(() => {
+  const fetchEnrollmentDetails = useCallback(() => {
     const calculateTotalCount = (data, key) =>
       data?.package_details?.reduce((sum, pkg) => sum + (pkg[key] || 0), 0);
 
@@ -172,6 +199,10 @@ const LiveClass = () => {
     })();
   }, []);
 
+  useEffect(() => {
+    fetchEnrollmentDetails();
+  }, [fetchEnrollmentDetails]);
+
   const handleDataFetch = (data) => {
     switch (activeTab) {
       case "Regular":
@@ -202,6 +233,15 @@ const LiveClass = () => {
 
   const renderTab = () => {
     switch (activeTab) {
+      case "All":
+        return (
+          <AllClasses
+            solvingClassBook={solvingClassBook}
+            onBookingChange={fetchEnrollmentDetails}
+            selectedDate={selectedDate}
+            onDataFetch={setAllClassData}
+          />
+        );
       case "Regular":
         return (
           <RegularClass
@@ -214,6 +254,7 @@ const LiveClass = () => {
           <SpeakingPractice
             count={count.speaking_practice_count}
             solvingClassBook={solvingClassBook}
+            onBookingChange={fetchEnrollmentDetails}
             selectedDate={selectedDate}
             onDataFetch={handleDataFetch}
           />
@@ -223,6 +264,7 @@ const LiveClass = () => {
           <GroupDoubtSolving
             count={count.group_doubt_solving_count}
             solvingClassBook={solvingClassBook}
+            onBookingChange={fetchEnrollmentDetails}
             selectedDate={selectedDate}
             onDataFetch={handleDataFetch}
           />
@@ -232,6 +274,7 @@ const LiveClass = () => {
           <DoubtSolving
             count={count.one_to_one_doubt_solving_count}
             solvingClassBook={solvingClassBook}
+            onBookingChange={fetchEnrollmentDetails}
             selectedDate={selectedDate}
             onDataFetch={handleDataFetch}
           />
@@ -241,6 +284,7 @@ const LiveClass = () => {
           <TutorSupport
             count={count.tutor_support_count}
             solvingClassBook={solvingClassBook}
+            onBookingChange={fetchEnrollmentDetails}
             selectedDate={selectedDate}
             onDataFetch={handleDataFetch}
           />
@@ -250,6 +294,7 @@ const LiveClass = () => {
           <Webinar
             count={count.webinar_count}
             solvingClassBook={solvingClassBook}
+            onBookingChange={fetchEnrollmentDetails}
             selectedDate={selectedDate}
             onDataFetch={handleDataFetch}
           />
@@ -259,6 +304,7 @@ const LiveClass = () => {
           <Counselling
             count={count.counselling_count}
             solvingClassBook={solvingClassBook}
+            onBookingChange={fetchEnrollmentDetails}
             selectedDate={selectedDate}
             onDataFetch={handleDataFetch}
           />
@@ -268,6 +314,8 @@ const LiveClass = () => {
     }
   };
 
+  const titleRowStyle = { minHeight: "95px" };
+
   return (
     <div className="body__wrapper">
       <div className="main_wrapper overflow-hidden">
@@ -276,59 +324,73 @@ const LiveClass = () => {
             <div className="container-fluid full__width__padding">
               <div className="row">
                 <DSSidebar />
-                {location?.state?.packageCount !== 0 && (
-                  <div className="col-lg-auto col-md-12 ">
-                    <div className="dashboard__section__title gap-2 flex-column flex-md-row align-items-start align-items-md-center">
-                      <h4 className="flex-fill">Select Date</h4>
-                    </div>
-                    <div className="d-flex justify-content-center">
-                      <DateRange
-                        inline
-                        selectedDate={selectedDate}
-                        onChange={handleDateChange}
-                        highlightedRanges={highlightedRanges}
-                      />
-                    </div>
-                    <StatusBox />
-                  </div>
-                )}
                 <div className="col">
                   <div className="dashboard__content__wraper common-background-color-across-app">
-                    <div className="dashboard__section__title gap-2 flex-column flex-md-row align-items-start align-items-md-center">
-                      <h4 className="flex-fill">Live Classes</h4>
+                    <div className="row">
                       {location?.state?.packageCount !== 0 && (
-                        <div className="d-flex gap-2 flex-column flex-sm-row align-items-start align-items-md-center">
-                          <div className="dashboard__form__wraper">
-                            <div className="dashboard__form__input">
-                              <label>Select Live Class</label>
-                              <select
-                                className="form-select"
-                                aria-label="Default select example"
-                                onChange={(e) =>
-                                  handleTabChange(e.target.value)
-                                }
-                                value={activeTab}
-                              >
-                                {liveClasses.map((item) => (
-                                  <option key={item} value={item}>
-                                    {item}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
+                        <div className="col-lg-auto col-md-12 ">
+                          <div
+                            className="dashboard__section__title gap-2 flex-column flex-md-row align-items-start align-items-md-end"
+                            style={titleRowStyle}
+                          >
+                            <h4 className="flex-fill">Select Date</h4>
                           </div>
+                          <div className="d-flex justify-content-center">
+                            <DateRange
+                              inline
+                              type="Recorded Classes"
+                              selectedDate={selectedDate}
+                              onChange={handleDateChange}
+                              highlightedRanges={highlightedRanges}
+                              dotRanges={dotRanges}
+                              greyPastDates
+                            />
+                          </div>
+                          <StatusBox />
                         </div>
                       )}
-                    </div>
-                    {location?.state?.packageCount === 0 ? (
-                      <BuyCourse message="No Live Class Available, Please Buy a Course !!" />
-                    ) : (
-                      <div className="row">
-                        <div className="tab-content tab__content__wrapper aos-init aos-animate">
-                          {renderTab()}
+                      <div className="col">
+                        <div
+                          className="dashboard__section__title gap-2 flex-column flex-md-row align-items-start align-items-md-end"
+                          style={titleRowStyle}
+                        >
+                          <h4 className="flex-fill">Live Classes</h4>
+                          {location?.state?.packageCount !== 0 && (
+                            <div className="d-flex gap-2 flex-column flex-sm-row align-items-start align-items-md-center">
+                              <div className="dashboard__form__wraper">
+                                <div className="dashboard__form__input">
+                                  <label>Select Live Class</label>
+                                  <select
+                                    className="form-select"
+                                    style={{ width: "auto" }}
+                                    aria-label="Default select example"
+                                    onChange={(e) =>
+                                      handleTabChange(e.target.value)
+                                    }
+                                    value={activeTab}
+                                  >
+                                    {liveClasses.map((item) => (
+                                      <option key={item} value={item}>
+                                        {item}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+                          )}
                         </div>
+                        {location?.state?.packageCount === 0 ? (
+                          <BuyCourse message="No Live Class Available, Please Buy a Course !!" />
+                        ) : (
+                          <div className="row">
+                            <div className="tab-content tab__content__wrapper aos-init aos-animate">
+                              {renderTab()}
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    )}
+                    </div>
                   </div>
                 </div>
               </div>

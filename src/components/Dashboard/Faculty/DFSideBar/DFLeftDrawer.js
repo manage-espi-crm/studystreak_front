@@ -15,7 +15,7 @@ import {
 import MuiDrawer from "@mui/material/Drawer";
 import MuiAppBar from "@mui/material/AppBar";
 import NavBar from "../../../NavBar/NavBar";
-import { /* CalendarClock, */ LogOut } from "lucide-react";
+import { /* CalendarClock, */ CassetteTape, LogOut } from "lucide-react";
 
 const menuList = [
   // Hidden: admin now creates slots and assigns them to Faculty/Tutor users.
@@ -25,6 +25,11 @@ const menuList = [
   //   icon: <CalendarClock />,
   //   link: "/faculty-slots",
   // },
+  {
+    name: "Live Class",
+    icon: <CassetteTape />,
+    link: "/faculty-liveClass",
+  },
   {
     name: "Logout",
     icon: <LogOut />,
@@ -90,7 +95,6 @@ const Drawer = styled(MuiDrawer, {
   }),
 }));
 
-// Faculty side menu (desktop): Logout only
 const DFLeftDrawer = () => {
   const location = useLocation().pathname;
   const { logoutUser } = useCheckAuth();

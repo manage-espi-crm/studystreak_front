@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import DASideBar from "../DASideBar/DASideBar";
 import CreateLiveClass from "./CreateLiveClass";
 import ViewLiveClasses from "./ViewLiveClasses";
@@ -8,10 +8,22 @@ const tabs = [{ name: "View LiveClass" }, { name: "Create LiveClass" }];
 
 const LiveClass = () => {
   const [activeTab, setActiveTab] = useState("View LiveClass");
+  const [editId, setEditId] = useState(null);
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
+    if (tab !== "Edit LiveClass") setEditId(null);
   };
+
+  const openEdit = (id) => {
+    setEditId(id);
+    setActiveTab("Edit LiveClass");
+  };
+
+  const closeEdit = useCallback(() => {
+    setEditId(null);
+    setActiveTab("View LiveClass");
+  }, []);
 
   return (
     <div className="body__wrapper">
@@ -28,7 +40,7 @@ const LiveClass = () => {
                     </div>
                     <div className="row">
                       <Tab
-                        tabs={tabs}
+                        tabs={editId ? [...tabs, { name: "Edit LiveClass" }] : tabs}
                         activeTab={activeTab}
                         handleTabChange={handleTabChange}
                       />
@@ -42,6 +54,7 @@ const LiveClass = () => {
                             <ViewLiveClasses
                               key={activeTab}
                               activeTab={activeTab}
+                              onEdit={openEdit}
                             />
                           </div>
                         </div>
@@ -53,9 +66,27 @@ const LiveClass = () => {
                           }`}
                         >
                           <div className="row">
-                            <CreateLiveClass setActiveTab={setActiveTab} />
+                            {/* fresh empty form each time the tab opens */}
+                            {activeTab === "Create LiveClass" && (
+                              <CreateLiveClass setActiveTab={setActiveTab} />
+                            )}
                           </div>
                         </div>
+                        {editId && (
+                          <div
+                            className={`tab-pane fade ${
+                              activeTab === "Edit LiveClass" ? "show active" : ""
+                            }`}
+                          >
+                            <div className="row">
+                              <CreateLiveClass
+                                key={editId}
+                                editId={editId}
+                                onDone={closeEdit}
+                              />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

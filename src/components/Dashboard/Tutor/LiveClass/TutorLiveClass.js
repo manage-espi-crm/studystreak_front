@@ -1,12 +1,48 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import moment from "moment";
+import { toast } from "react-toastify";
+import { Paperclip, Users, Video } from "lucide-react";
 import Loading from "../../../UI/Loading";
 import ajaxCall from "../../../../helpers/ajaxCall";
 import Table from "../../../UI/Table";
 import SmallModal from "../../../UI/Modal";
+import DateRange from "../../../UI/DateRangePicker";
+import StatusBox from "../../Student/Classes/StatusBox";
+import { classDayRanges, filterByDateRange } from "../../Student/Classes/filterByDateRange";
+import { AttendanceStatus, attendanceStatus } from "../../Student/Classes/attendanceStatus";
+
+const ACTION_COLORS = {
+  start: { color: "#fff", background: "#0B5CFF" },
+  students: { color: "#6a1b9a", background: "#f3e5f5" },
+  attachments: { color: "#e65100", background: "#fff3e0" },
+};
+
+const ActionIconButton = ({ type, title, onClick, disabled, children }) => (
+  <button
+    type="button"
+    title={title}
+    aria-label={title}
+    onClick={onClick}
+    disabled={disabled}
+    className="d-inline-flex align-items-center justify-content-center"
+    style={{
+      ...ACTION_COLORS[type],
+      width: "32px",
+      height: "32px",
+      border: "none",
+      borderRadius: "8px",
+      cursor: disabled ? "not-allowed" : "pointer",
+      opacity: disabled ? 0.5 : 1,
+      padding: 0,
+    }}
+  >
+    {children}
+  </button>
+);
 
 const liveClass = [
+  { name: "All", value: "" },
   { name: "Regular Class", value: "Regular Class" },
   { name: "Speaking Practice", value: "Speaking-Practice" },
   { name: "Group Doubt Solving", value: "Group-Doubt Solving" },
@@ -14,7 +50,12 @@ const liveClass = [
   { name: "Tutor Support", value: "Tutor Support" },
   { name: "Webinar", value: "Webinar" },
   { name: "Counselling", value: "Counselling" },
+  { name: "Master", value: "Master" },
+  { name: "Demo", value: "Demo" },
 ];
+
+const classTypeName = (value) =>
+  liveClass.find((type) => type.value === value)?.name || value || "-";
 
 const studentsColumns = [
   {
@@ -23,6 +64,23 @@ const studentsColumns = [
     filter: true,
     cellRenderer: (params) => params.rowIndex + 1,
     width: 75,
+  },
+  {
+    headerName: "Status",
+    field: "status",
+    // Booked (booking classes), plus Present / Absent after class
+    cellRenderer: (params) => {
+      if (!params.data.booked) {
+        return <AttendanceStatus status={params.value} />;
+      }
+      return (
+        <div className="d-flex gap-1 align-items-center h-100">
+          <span className="badge bg-primary">Booked</span>
+          {params.value && <AttendanceStatus status={params.value} />}
+        </div>
+      );
+    },
+    width: 150,
   },
   {
     headerName: "First Name",
@@ -84,9 +142,10 @@ const attachmentsColumns = [
 const TutorLiveClass = ({ activeTab }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [liveClassList, setLiveClassList] = useState([]);
+  const [selectedDate, setSelectedDate] = useState(new Date());
   const authData = useSelector((state) => state.authStore);
   const [filters, setFilters] = useState({
-    liveClass: "Regular Class",
+    liveClass: "",
   });
 
   const [openStudents, setOpenStudents] = useState(false);
@@ -100,9 +159,44 @@ const TutorLiveClass = ({ activeTab }) => {
     setStudents(student);
   };
 
+  // Present / Absent of each student for the selected date
+  const withStatus = (row, list) =>
+    list.map((student) => ({
+      ...student,
+      booked: row.liveclasstype !== "Regular Class",
+      status: attendanceStatus(
+        {
+          start_time: row.start_time,
+          attendance: row.student_attendance?.[student.id],
+          attendance_dates: row.attendance_dates,
+        },
+        selectedDate
+      ),
+    }));
+
   const handleViewAttachment = (attachment) => {
     setOpenAttachments(true);
     setAttachments(attachment);
+  };
+
+  const handleRegularStudents = async (row) => {
+    const response = await ajaxCall(
+      `/liveclass/${row.id}/students/`,
+      {
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authData?.accessToken}`,
+        },
+        method: "GET",
+      },
+      8000
+    );
+    if (response?.status === 200) {
+      handleViewStudent(withStatus(row, response.data));
+    } else {
+      toast.error("Students could not be loaded");
+    }
   };
 
   const handleFilterChange = (e) => {
@@ -117,7 +211,7 @@ const TutorLiveClass = ({ activeTab }) => {
       try {
         const { liveClass } = filters;
         const response = await ajaxCall(
-          `/liveclass/student/?live_class_type=${liveClass}&start=&end=`,
+          `/liveclass/tutor-faculty-classes/?live_class_type=${liveClass}&start=&end=`,
           {
             headers: {
               Accept: "application/json",
@@ -135,20 +229,25 @@ const TutorLiveClass = ({ activeTab }) => {
           const data = liveClasses.map((item, index) => {
             return {
               no: index + 1,
+              id: item.id,
+              liveclasstype: item.liveclasstype,
+              "Class Type": classTypeName(item.liveclasstype),
               Action: item.start_url || "-",
               Name: item.meeting_title || "-",
               Description: item.meeting_description || "-",
               "Start Date & Time": moment(item.start_time).format("lll") || "-",
               "End Date & Time": moment(item.end_time).format("lll") || "-",
-              Course:
-                item.select_course
-                  .map((course) => course.Course_Title)
-                  .join(", ") || "-",
+              Course: item.course_names || "-",
               Batch:
                 item.select_batch.map((batch) => batch.batch_name).join(", ") ||
                 "-",
-              Student: item.students || "-",
-              Attachments: item.attachments || "-",
+              Student: item.students || [],
+              Attachments: item.attachments || [],
+              start_time: item.start_time,
+              end_time: item.end_time,
+              class_dates: item.class_dates,
+              student_attendance: item.student_attendance,
+              attendance_dates: item.attendance_dates,
             };
           });
           setLiveClassList(data);
@@ -164,103 +263,172 @@ const TutorLiveClass = ({ activeTab }) => {
     fetchLiveClasses();
   }, [activeTab, authData?.accessToken, filters]);
 
+  const startClass = async (row) => {
+    const zoomTab = window.open("", "_blank");
+    const response = await ajaxCall(
+      `/liveclass/${row.id}/start-link/`,
+      {
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authData?.accessToken}`,
+        },
+        method: "GET",
+      },
+      8000
+    );
+    if (response?.status === 200 && response.data?.start_url) {
+      if (zoomTab) {
+        zoomTab.location.href = response.data.start_url;
+      } else {
+        window.open(response.data.start_url);
+      }
+      return;
+    }
+    zoomTab?.close();
+    if (response?.status !== 403) {
+      toast.error(response?.data?.detail || "Start link not available");
+    }
+  };
+
   const columns = [
     { headerName: "No.", field: "no", filter: true, width: 75 },
     {
       headerName: "Action",
       field: "Action",
+      width: 140,
+      cellRenderer: (params) => {
+        const row = params.data;
+        const isEnded =
+          moment().isAfter(row.end_time) || moment(selectedDate).isBefore(moment(), "day");
+        const isRegular = row.liveclasstype === "Regular Class";
+        const hasStudents = isRegular || row.Student?.length > 0;
+        return (
+          <div className="d-flex gap-2 align-items-center h-100">
+            <ActionIconButton
+              type="start"
+              title={isEnded ? "Class has ended" : "Start class on Zoom"}
+              onClick={() => startClass(row)}
+              disabled={isEnded}
+            >
+              <Video size={16} fill="currentColor" />
+            </ActionIconButton>
+            <ActionIconButton
+              type="students"
+              title={hasStudents ? "View students" : "No students booked yet"}
+              onClick={() =>
+                isRegular ? handleRegularStudents(row) : handleViewStudent(withStatus(row, row.Student))
+              }
+              disabled={!hasStudents}
+            >
+              <Users size={16} />
+            </ActionIconButton>
+            <ActionIconButton
+              type="attachments"
+              title={row.Attachments?.length > 0 ? "View attachments" : "No attachments"}
+              onClick={() => handleViewAttachment(row.Attachments)}
+              disabled={!row.Attachments?.length}
+            >
+              <Paperclip size={16} />
+            </ActionIconButton>
+          </div>
+        );
+      },
+    },
+    {
+      headerName: "Class Type",
+      field: "Class Type",
       filter: true,
-      cellRenderer: (params) => (
-        <button className="take-test" onClick={() => window.open(params.value)}>
-          Start Class
-        </button>
-      ),
+      hide: filters.liveClass !== "",
     },
     { headerName: "Live Class", field: "Name", filter: true },
     { headerName: "Description", field: "Description", filter: true },
     {
-      headerName: "Live Class Start Date & Time",
+      headerName: "Start Date",
       field: "Start Date & Time",
       filter: true,
     },
     {
-      headerName: "Live Class End Date & Time",
+      headerName: "End Date",
       field: "End Date & Time",
       filter: true,
     },
     { headerName: "Course ", field: "Course", filter: true },
     { headerName: "Batch", field: "Batch", filter: true },
-    {
-      headerName: "Student",
-      field: "Student",
-      filter: true,
-      cellRenderer: (params) => {
-        return params.value.length > 0 ? (
-          <button
-            className="take-test"
-            onClick={() => handleViewStudent(params.value)}
-          >
-            View
-          </button>
-        ) : (
-          "-"
-        );
-      },
-    },
-    {
-      headerName: "Attachments",
-      field: "Attachments",
-      filter: true,
-      cellRenderer: (params) => {
-        return params.value.length > 0 ? (
-          <button
-            className="take-test"
-            onClick={() => handleViewAttachment(params.value)}
-          >
-            View
-          </button>
-        ) : (
-          "-"
-        );
-      },
-    },
-  ];
+  ].map((column) => (column.width ? column : { flex: 1, minWidth: 150, ...column }));
+
+  const dayClasses = liveClassList
+    .filter((item) =>
+      filterByDateRange(item.start_time, item.end_time, selectedDate, item.class_dates)
+    )
+    .map((item, index) => ({ ...item, no: index + 1 }));
+
+  const highlightedRanges = liveClassList.flatMap((item) =>
+    classDayRanges(item.start_time, item.end_time, item.class_dates)
+  );
+
+  const titleRowStyle = { minHeight: "95px" };
 
   if (isLoading) {
     return <Loading />;
   }
 
   return (
-    <div>
-      <div className="col-xl-2">
-        <div className="dashboard__form__wraper">
-          <div className="dashboard__form__input">
-            <label>Select Live Class Type</label>
-            <select
-              className="form-select"
-              name="liveClass"
-              value={filters.liveClass}
-              onChange={handleFilterChange}
-            >
-              {liveClass.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
+    <div className="row">
+      <div className="col-lg-auto col-md-12">
+        <div
+          className="dashboard__section__title gap-2 flex-column flex-md-row align-items-start align-items-md-end"
+          style={titleRowStyle}
+        >
+          <h4 className="flex-fill">Select Date</h4>
+        </div>
+        <div className="d-flex justify-content-center">
+          <DateRange
+            inline
+            type="Recorded Classes"
+            greyPastDates
+            selectedDate={selectedDate}
+            onChange={setSelectedDate}
+            highlightedRanges={highlightedRanges}
+          />
+        </div>
+        <StatusBox />
+      </div>
+      <div className="col">
+        <div
+          className="dashboard__section__title gap-2 flex-column flex-md-row align-items-start align-items-md-end"
+          style={titleRowStyle}
+        >
+          <h4 className="flex-fill">Live Classes</h4>
+          <div className="dashboard__form__wraper">
+            <div className="dashboard__form__input">
+              <label>Select Live Class Type</label>
+              <select
+                className="form-select"
+                name="liveClass"
+                value={filters.liveClass}
+                onChange={handleFilterChange}
+              >
+                {liveClass.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
-      </div>
-      <div className="row mt-3">
-        {isLoading ? (
-          <Loading />
-        ) : liveClassList.length > 0 ? (
-          <Table rowData={liveClassList} columnDefs={columns} />
-        ) : (
-          <h5 className="text-center text-danger">
-            No Live Class Available !!
-          </h5>
-        )}
+        <div className="row mt-3">
+          {isLoading ? (
+            <Loading />
+          ) : dayClasses.length > 0 ? (
+            <Table rowData={dayClasses} columnDefs={columns} />
+          ) : (
+            <h5 className="text-center text-danger">
+              No Live Class Available !!
+            </h5>
+          )}
+        </div>
       </div>
       <SmallModal
         size="lg"
@@ -269,7 +437,9 @@ const TutorLiveClass = ({ activeTab }) => {
         onClose={() => setOpenStudents(false)}
         title="Students"
       >
-        <Table columnDefs={studentsColumns} rowData={students} />
+        <div style={{ maxHeight: "calc(100vh - 200px)", overflowY: "auto" }}>
+          <Table columnDefs={studentsColumns} rowData={students} />
+        </div>
       </SmallModal>
       <SmallModal
         size="lg"

@@ -19,7 +19,7 @@ import {
   Scroll,
   Settings,
   Tags,
-  TicketsPlane,
+  // TicketsPlane,
   User,
   Users,
   WalletCards,
@@ -42,11 +42,12 @@ const menuList = [
     icon: <User />,
     link: "/admin-student",
   },
-  {
-    name: "Live Class Report",
-    icon: <TicketsPlane />,
-    link: "/admin-live-class-report",
-  },
+  // Live Class Report hidden from menu
+  // {
+  //   name: "Live Class Report",
+  //   icon: <TicketsPlane />,
+  //   link: "/admin-live-class-report",
+  // },
   {
     name: "Package",
     icon: <Package />,
