@@ -37,12 +37,49 @@ const RegularClassList = ({ isLoading, regularClass, selectedDate }) => {
 
   const columns = [
     {
+      headerName: "No.",
+      colId: "no",
+      cellRenderer: (params) => params.rowIndex + 1,
+      flex: 0,
+      width: 75,
+      minWidth: 75,
+    },
+    {
       headerName: "Join Now",
       colId: "join_now",
       cellRenderer: handleJoinNow,
       flex: 0,
       width: 110,
       minWidth: 110,
+    },
+    {
+      headerName: "Course Name",
+      field: "course_names",
+      cellRenderer: textCell,
+    },
+    {
+      headerName: "Batch Name",
+      valueGetter: (params) =>
+        params.data.select_batch?.map((item) => item.batch_name).join(", "),
+      cellRenderer: textCell,
+    },
+    {
+      headerName: "Start DateTime",
+      field: "start_date",
+      valueFormatter: (params) => moment(params.data.start_time).format("lll"),
+      cellRenderer: textCell,
+      flex: 0,
+      width: 200,
+      minWidth: 200,
+    },
+    {
+      headerName: "End DateTime",
+      field: "end_date",
+      valueFormatter: (params) => moment(params.data.end_time).format("lll"),
+      cellRenderer: textCell,
+      flex: 0,
+      width: 200,
+      minWidth: 200,
     },
     {
       headerName: "Status",
@@ -53,36 +90,6 @@ const RegularClassList = ({ isLoading, regularClass, selectedDate }) => {
       flex: 0,
       width: 130,
       minWidth: 130,
-    },
-    { headerName: "Meeting Title", field: "meeting_title", cellRenderer: textCell },
-    { headerName: "Description", field: "meeting_description", cellRenderer: textCell },
-    {
-      headerName: "Start Date",
-      field: "start_date",
-      valueFormatter: (params) => moment(params.data.start_time).format("lll"),
-      cellRenderer: textCell,
-    },
-    {
-      headerName: "End Date",
-      field: "end_date",
-      valueFormatter: (params) => moment(params.data.end_time).format("lll"),
-      cellRenderer: textCell,
-    },
-    {
-      headerName: "Batch Name",
-      valueGetter: (params) =>
-        params.data.select_batch?.map((item) => item.batch_name).join(", "),
-      cellRenderer: textCell,
-    },
-    {
-      headerName: "Course Name",
-      field: "course_names",
-      cellRenderer: textCell,
-    },
-    {
-      headerName: "Package Name",
-      field: "package_names",
-      cellRenderer: textCell,
     },
   ].map((column) => ({ flex: 1, minWidth: 160, ...column }));
 

@@ -77,6 +77,7 @@ import ADashboard from "./components/Dashboard/Admin/Dashboard/Dashboard";
 import Users from "./components/Dashboard/Admin/Users/Users";
 import Student from "./components/Dashboard/Admin/Student/Student";
 import LiveClassReport from "./components/Dashboard/Admin/LiveClassReport/LiveClassReport";
+import LiveClassAttendanceReport from "./components/Dashboard/Admin/LiveClassAttendanceReport/LiveClassAttendanceReport";
 import Package from "./components/Dashboard/Admin/Package/Package";
 import Course from "./components/Dashboard/Admin/Course/Course";
 import Exam from "./components/Dashboard/Admin/Exam/Exam";
@@ -98,6 +99,7 @@ import ASlot from "./components/Dashboard/Admin/Slot/Slot";
 //------------------------> Tutor <------------------------------------------
 
 import TLiveClass from "./components/Dashboard/Tutor/LiveClass/LiveClass";
+import TLiveClassAttendanceReport from "./components/Dashboard/Tutor/LiveClassAttendanceReport/LiveClassAttendanceReport";
 import TSlot from "./components/Dashboard/Tutor/Slot/Slot";
 
 //------------------------> Faculty <------------------------------------------
@@ -105,6 +107,7 @@ import TSlot from "./components/Dashboard/Tutor/Slot/Slot";
 import FacultyDashboard from "./components/Dashboard/Faculty/Dashboard/FacultyDashboard";
 import FSlot from "./components/Dashboard/Faculty/Slot/Slot";
 import FLiveClass from "./components/Dashboard/Faculty/LiveClass/LiveClass";
+import FLiveClassAttendanceReport from "./components/Dashboard/Faculty/LiveClassAttendanceReport/LiveClassAttendanceReport";
 
 //------------------------> Exam <------------------------------------------
 
@@ -246,6 +249,10 @@ const App = () => {
               path="/admin-liveClass"
               Component={withBootstrap(LiveClass)}
             />
+            <Route
+              path="/admin-live-class-attendance-report"
+              Component={withBootstrap(LiveClassAttendanceReport)}
+            />
             <Route path="/admin-batch" Component={withBootstrap(Batch)} />
             <Route path="/admin-slots" Component={withBootstrap(ASlot)} />
             <Route path="/admin-badges" Component={withBootstrap(Badge)} />
@@ -291,6 +298,10 @@ const App = () => {
               Component={withBootstrap(TLiveClass)}
             />
             <Route path="/tutor-slots" Component={withBootstrap(TSlot)} />
+            <Route
+              path="/tutor-live-class-attendance-report"
+              Component={withBootstrap(TLiveClassAttendanceReport)}
+            />
           </Route>
 
           <Route element={<FacultyNavBarRoute isProtected={true} />}>
@@ -302,6 +313,10 @@ const App = () => {
             <Route
               path="/faculty-liveClass"
               Component={withBootstrap(FLiveClass)}
+            />
+            <Route
+              path="/faculty-live-class-attendance-report"
+              Component={withBootstrap(FLiveClassAttendanceReport)}
             />
           </Route>
 

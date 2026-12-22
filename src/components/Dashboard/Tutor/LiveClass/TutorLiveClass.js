@@ -12,6 +12,15 @@ import StatusBox from "../../Student/Classes/StatusBox";
 import { classDayRanges, filterByDateRange } from "../../Student/Classes/filterByDateRange";
 import { AttendanceStatus, attendanceStatus } from "../../Student/Classes/attendanceStatus";
 
+const textCell = (params) => {
+  const text = params.value || "-";
+  return (
+    <div className="text-truncate" title={text}>
+      {text}
+    </div>
+  );
+};
+
 const ACTION_COLORS = {
   start: { color: "#fff", background: "#0B5CFF" },
   students: { color: "#6a1b9a", background: "#f3e5f5" },
@@ -234,7 +243,6 @@ const TutorLiveClass = ({ activeTab }) => {
               "Class Type": classTypeName(item.liveclasstype),
               Action: item.start_url || "-",
               Name: item.meeting_title || "-",
-              Description: item.meeting_description || "-",
               "Start Date & Time": moment(item.start_time).format("lll") || "-",
               "End Date & Time": moment(item.end_time).format("lll") || "-",
               Course: item.course_names || "-",
@@ -335,26 +343,30 @@ const TutorLiveClass = ({ activeTab }) => {
         );
       },
     },
+    { headerName: "Live Class", field: "Name", filter: true, cellRenderer: textCell },
+    { headerName: "Course ", field: "Course", filter: true, cellRenderer: textCell },
     {
       headerName: "Class Type",
       field: "Class Type",
       filter: true,
+      cellRenderer: textCell,
       hide: filters.liveClass !== "",
     },
-    { headerName: "Live Class", field: "Name", filter: true },
-    { headerName: "Description", field: "Description", filter: true },
+    { headerName: "Batch", field: "Batch", filter: true, cellRenderer: textCell },
     {
-      headerName: "Start Date",
+      headerName: "Start DateTime",
       field: "Start Date & Time",
       filter: true,
+      cellRenderer: textCell,
+      width: 200,
     },
     {
-      headerName: "End Date",
+      headerName: "End DateTime",
       field: "End Date & Time",
       filter: true,
+      cellRenderer: textCell,
+      width: 200,
     },
-    { headerName: "Course ", field: "Course", filter: true },
-    { headerName: "Batch", field: "Batch", filter: true },
   ].map((column) => (column.width ? column : { flex: 1, minWidth: 150, ...column }));
 
   const dayClasses = liveClassList

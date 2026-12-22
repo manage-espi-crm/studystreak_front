@@ -122,6 +122,14 @@ const UpcomingClass = ({
 
   const columns = [
     {
+      headerName: "No.",
+      colId: "no",
+      cellRenderer: (params) => params.rowIndex + 1,
+      flex: 0,
+      width: 75,
+      minWidth: 75,
+    },
+    {
       headerName: "Join Now",
       colId: "join_now",
       cellRenderer: handleJoinNow,
@@ -130,32 +138,15 @@ const UpcomingClass = ({
       minWidth: 110,
     },
     {
-      headerName: "Status",
-      field: "status",
-      cellRenderer: handleBook,
-      flex: 0,
-      width: 150,
-      minWidth: 150,
+      headerName: "Course Name",
+      field: "course_names",
+      cellRenderer: textCell,
     },
     {
       headerName: "Class Type",
       field: "class_type_name",
       cellRenderer: textCell,
       hide: !showClassType,
-    },
-    { headerName: "Meeting Title", field: "meeting_title", cellRenderer: textCell },
-    { headerName: "Description", field: "meeting_description", cellRenderer: textCell },
-    {
-      headerName: "Start Date",
-      field: "start_time",
-      valueFormatter: (params) => moment(params.value).format("lll"),
-      cellRenderer: textCell,
-    },
-    {
-      headerName: "End Date",
-      field: "end_time",
-      valueFormatter: (params) => moment(params.value).format("lll"),
-      cellRenderer: textCell,
     },
     {
       headerName: "Batch Name",
@@ -164,14 +155,30 @@ const UpcomingClass = ({
       cellRenderer: textCell,
     },
     {
-      headerName: "Course Name",
-      field: "course_names",
+      headerName: "Start DateTime",
+      field: "start_time",
+      valueFormatter: (params) => moment(params.value).format("lll"),
       cellRenderer: textCell,
+      flex: 0,
+      width: 200,
+      minWidth: 200,
     },
     {
-      headerName: "Package Name",
-      field: "package_names",
+      headerName: "End DateTime",
+      field: "end_time",
+      valueFormatter: (params) => moment(params.value).format("lll"),
       cellRenderer: textCell,
+      flex: 0,
+      width: 200,
+      minWidth: 200,
+    },
+    {
+      headerName: "Status",
+      field: "status",
+      cellRenderer: handleBook,
+      flex: 0,
+      width: 150,
+      minWidth: 150,
     },
   ].map((column) => ({ flex: 1, minWidth: 160, ...column }));
 

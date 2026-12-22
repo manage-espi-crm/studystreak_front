@@ -17,7 +17,7 @@ const columns = [
   {
     headerName: "Day",
     field: "class_date",
-    valueFormatter: ({ value }) => moment(value).format("ddd"),
+    valueFormatter: ({ value }) => moment(value).format("dddd"),
   },
   {
     headerName: "Time",

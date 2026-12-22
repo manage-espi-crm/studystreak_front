@@ -15,7 +15,7 @@ import {
 import MuiDrawer from "@mui/material/Drawer";
 import MuiAppBar from "@mui/material/AppBar";
 import NavBar from "../../../NavBar/NavBar";
-import { /* CalendarClock, */ CassetteTape, LogOut } from "lucide-react";
+import { /* CalendarClock, */ CassetteTape, ClipboardCheck, LogOut } from "lucide-react";
 
 const menuList = [
   // Hidden: admin now creates slots and assigns them to Faculty/Tutor users.
@@ -31,13 +31,18 @@ const menuList = [
     link: "/faculty-liveClass",
   },
   {
+    name: "Live Class Report",
+    icon: <ClipboardCheck />,
+    link: "/faculty-live-class-attendance-report",
+  },
+  {
     name: "Logout",
     icon: <LogOut />,
     link: "/login",
   },
 ];
 
-const drawerWidth = 200;
+const drawerWidth = 210;
 
 const openedMixin = (theme) => ({
   width: drawerWidth,

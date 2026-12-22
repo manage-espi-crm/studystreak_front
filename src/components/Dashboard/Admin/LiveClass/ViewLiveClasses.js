@@ -277,18 +277,18 @@ const ViewLiveClasses = ({ activeTab, onEdit }) => {
       width: 280,
     },
     {
-      headerName: "Start Date",
+      headerName: "Start DateTime",
       field: "start_time",
       filter: true,
       valueFormatter: ({ value }) => moment(value).format("lll"),
-      width: 200,
+      width: 220,
     },
     {
-      headerName: "End Date",
+      headerName: "End DateTime",
       field: "end_time",
       filter: true,
       valueFormatter: ({ value }) => moment(value).format("lll"),
-      width: 200,
+      width: 220,
     },
     {
       headerName: "Batch",
@@ -339,6 +339,9 @@ const ViewLiveClasses = ({ activeTab, onEdit }) => {
             >
               <Video size={16} fill="currentColor" />
             </ActionIconButton>
+            <ActionIconButton type="edit" title="Edit live class" onClick={() => onEdit(data.id)}>
+              <Pencil size={16} />
+            </ActionIconButton>
             <ActionIconButton
               type="students"
               title={hasStudents ? "View students" : "No students booked yet"}
@@ -364,9 +367,6 @@ const ViewLiveClasses = ({ activeTab, onEdit }) => {
               disabled={!data.has_schedule}
             >
               <CalendarDays size={16} />
-            </ActionIconButton>
-            <ActionIconButton type="edit" title="Edit live class" onClick={() => onEdit(data.id)}>
-              <Pencil size={16} />
             </ActionIconButton>
             <ActionIconButton type="delete" title="Delete live class" onClick={() => openDelete(data)}>
               <Trash2 size={16} />

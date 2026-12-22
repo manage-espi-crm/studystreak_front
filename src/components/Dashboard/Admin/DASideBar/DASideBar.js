@@ -8,6 +8,7 @@ import {
   BookOpenCheck,
   CalendarClock,
   CassetteTape,
+  ClipboardCheck,
   Dices,
   EthernetPort,
   GraduationCap,
@@ -67,6 +68,11 @@ const menuList = [
     name: "Live Class",
     icon: <CassetteTape />,
     link: "/admin-liveClass",
+  },
+  {
+    name: "Live Class Report",
+    icon: <ClipboardCheck />,
+    link: "/admin-live-class-attendance-report",
   },
   {
     name: "Manage Slots",

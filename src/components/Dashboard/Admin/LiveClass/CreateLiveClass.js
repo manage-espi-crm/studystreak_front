@@ -784,8 +784,8 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
                     />
                     <button
                       type="button"
-                      title="Manage session"
-                      aria-label="Manage session"
+                      title="Select slot"
+                      aria-label="Select slot"
                       onClick={() => setShowSessions(true)}
                       disabled={!canOpenSessions}
                       className="position-absolute d-flex align-items-center justify-content-center"
