@@ -1,20 +1,25 @@
 import React from "react";
 import SmallModal from "../../../UI/Modal";
+import Loading from "../../../UI/Loading";
 
-const DeleteLiveClassModal = ({ deleteClass, onClose, onDelete }) => (
+const DeleteLiveClassModal = ({ deleteClass, isDeleting, onClose, onDelete }) => (
   <SmallModal
     centered
     isOpen={!!deleteClass}
     title="Delete Live Class"
     footer={
       <div className="d-flex gap-2">
-        <button className="default__button" onClick={onClose}>
+        <button
+          className="default__button"
+          onClick={onClose}
+          disabled={isDeleting}
+        >
           Cancel
         </button>
         <button
           className="default__button"
           onClick={onDelete}
-          disabled={!!deleteClass.preview.blocked}
+          disabled={!!deleteClass.preview.blocked || isDeleting}
         >
           Delete
         </button>
@@ -22,6 +27,21 @@ const DeleteLiveClassModal = ({ deleteClass, onClose, onDelete }) => (
     }
     onClose={onClose}
   >
+    {isDeleting && (
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          zIndex: 1,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "rgba(255, 255, 255, 0.7)",
+        }}
+      >
+        <Loading />
+      </div>
+    )}
     {deleteClass.preview.blocked ? (
       <p className="text-danger mb-0">{deleteClass.preview.blocked}</p>
     ) : (

@@ -129,6 +129,7 @@ const ViewLiveClasses = ({ activeTab, onEdit }) => {
   const [students, setStudents] = useState([]);
   const [openStudents, setOpenStudents] = useState(false);
   const [deleteClass, setDeleteClass] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [schedule, setSchedule] = useState(null);
 
   const authData = useSelector((state) => state.authStore);
@@ -206,7 +207,7 @@ const ViewLiveClasses = ({ activeTab, onEdit }) => {
   };
 
   const handleDelete = async (liveClass) => {
-    setDeleteClass(null);
+    setIsDeleting(true);
     const response = await ajaxCall(
       `/liveclass_delete_view_v1/${liveClass.id}/`,
       {
@@ -219,6 +220,8 @@ const ViewLiveClasses = ({ activeTab, onEdit }) => {
       },
       8000
     );
+    setIsDeleting(false);
+    setDeleteClass(null);
     if (response?.status === 200) {
       setLiveClassList((list) =>
         list.filter((item) => item.id !== liveClass.id)
@@ -434,7 +437,8 @@ const ViewLiveClasses = ({ activeTab, onEdit }) => {
       {deleteClass && (
         <DeleteLiveClassModal
           deleteClass={deleteClass}
-          onClose={() => setDeleteClass(null)}
+          isDeleting={isDeleting}
+          onClose={() => !isDeleting && setDeleteClass(null)}
           onDelete={() => handleDelete(deleteClass)}
         />
       )}
