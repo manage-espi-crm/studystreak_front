@@ -115,12 +115,6 @@ const menuList = [
     icon: <User />,
     link: "/admin-student",
   },
-  // Live Class Report hidden from menu
-  // {
-  //   name: "Live Class Report",
-  //   icon: <TicketsPlane />,
-  //   link: "/admin-live-class-report",
-  // },
   {
     name: "Package",
     icon: <Package />,
@@ -144,7 +138,7 @@ const menuList = [
   {
     name: "Live Class Report",
     icon: <ClipboardCheck />,
-    link: "/admin-live-class-attendance-report",
+    link: "/admin-live-class-report",
   },
   {
     name: "Manage Slots",

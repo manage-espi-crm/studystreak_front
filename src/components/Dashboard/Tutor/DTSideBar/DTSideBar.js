@@ -12,7 +12,7 @@ const menuList = [
   {
     name: "Live Class Report",
     icon: <ClipboardCheck />,
-    link: "/tutor-live-class-attendance-report",
+    link: "/tutor-live-class-report",
   },
   // Hidden: admin now creates slots and assigns them to Faculty/Tutor users.
   // The page and route are kept; restore this entry to show the menu again.

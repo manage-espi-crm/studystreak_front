@@ -76,8 +76,7 @@ import FreeMockTest from "./components/Dashboard/Student/PTE/FreeMockTest/FreeMo
 import ADashboard from "./components/Dashboard/Admin/Dashboard/Dashboard";
 import Users from "./components/Dashboard/Admin/Users/Users";
 import Student from "./components/Dashboard/Admin/Student/Student";
-import LiveClassReport from "./components/Dashboard/Admin/LiveClassReport/LiveClassReport";
-import LiveClassAttendanceReport from "./components/Dashboard/Admin/LiveClassAttendanceReport/LiveClassAttendanceReport";
+import LiveClassReport from "./components/Dashboard/LiveClassReport/LiveClassReport";
 import Package from "./components/Dashboard/Admin/Package/Package";
 import Course from "./components/Dashboard/Admin/Course/Course";
 import Exam from "./components/Dashboard/Admin/Exam/Exam";
@@ -99,7 +98,6 @@ import ASlot from "./components/Dashboard/Admin/Slot/Slot";
 //------------------------> Tutor <------------------------------------------
 
 import TLiveClass from "./components/Dashboard/Tutor/LiveClass/LiveClass";
-import TLiveClassAttendanceReport from "./components/Dashboard/Tutor/LiveClassAttendanceReport/LiveClassAttendanceReport";
 import TSlot from "./components/Dashboard/Tutor/Slot/Slot";
 
 //------------------------> Faculty <------------------------------------------
@@ -107,7 +105,6 @@ import TSlot from "./components/Dashboard/Tutor/Slot/Slot";
 import FacultyDashboard from "./components/Dashboard/Faculty/Dashboard/FacultyDashboard";
 import FSlot from "./components/Dashboard/Faculty/Slot/Slot";
 import FLiveClass from "./components/Dashboard/Faculty/LiveClass/LiveClass";
-import FLiveClassAttendanceReport from "./components/Dashboard/Faculty/LiveClassAttendanceReport/LiveClassAttendanceReport";
 
 //------------------------> Exam <------------------------------------------
 
@@ -238,10 +235,6 @@ const App = () => {
             />
             <Route path="/admin-users" Component={withBootstrap(Users)} />
             <Route path="/admin-student" Component={withBootstrap(Student)} />
-            <Route
-              path="/admin-live-class-report"
-              Component={withBootstrap(LiveClassReport)}
-            />
             <Route path="/admin-package" Component={withBootstrap(Package)} />
             <Route path="/admin-course" Component={withBootstrap(Course)} />
             <Route path="/admin-exam" Component={withBootstrap(Exam)} />
@@ -250,8 +243,8 @@ const App = () => {
               Component={withBootstrap(LiveClass)}
             />
             <Route
-              path="/admin-live-class-attendance-report"
-              Component={withBootstrap(LiveClassAttendanceReport)}
+              path="/admin-live-class-report"
+              Component={withBootstrap(LiveClassReport)}
             />
             <Route path="/admin-batch" Component={withBootstrap(Batch)} />
             <Route path="/admin-slots" Component={withBootstrap(ASlot)} />
@@ -299,8 +292,8 @@ const App = () => {
             />
             <Route path="/tutor-slots" Component={withBootstrap(TSlot)} />
             <Route
-              path="/tutor-live-class-attendance-report"
-              Component={withBootstrap(TLiveClassAttendanceReport)}
+              path="/tutor-live-class-report"
+              Component={withBootstrap(LiveClassReport)}
             />
           </Route>
 
@@ -315,8 +308,8 @@ const App = () => {
               Component={withBootstrap(FLiveClass)}
             />
             <Route
-              path="/faculty-live-class-attendance-report"
-              Component={withBootstrap(FLiveClassAttendanceReport)}
+              path="/faculty-live-class-report"
+              Component={withBootstrap(LiveClassReport)}
             />
           </Route>
 

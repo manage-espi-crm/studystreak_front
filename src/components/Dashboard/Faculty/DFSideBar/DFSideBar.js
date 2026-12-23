@@ -19,7 +19,7 @@ const menuList = [
   {
     name: "Live Class Report",
     icon: <ClipboardCheck />,
-    link: "/faculty-live-class-attendance-report",
+    link: "/faculty-live-class-report",
   },
   {
     name: "Logout",
