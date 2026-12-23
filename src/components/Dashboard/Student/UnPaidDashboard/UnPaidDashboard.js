@@ -66,7 +66,7 @@ const UnPaidDashboard = () => {
       const fetchClasses = async () => {
         try {
           const response = await ajaxCall(
-            `/liveclass_list_view/?live_class_type=${liveClassType}&is_public=1`,
+            `/liveclass_list/?live_class_type=${liveClassType}&is_public=1`,
             {
               headers: {
                 Accept: "application/json",

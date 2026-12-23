@@ -113,7 +113,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
     if (!editId) return;
     (async () => {
       const response = await ajaxCall(
-        `/liveclass_update_view_v1/${editId}/`,
+        `/liveclass_update_view/${editId}/`,
         {
           headers: {
             Accept: "application/json",
@@ -473,7 +473,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
     setFormStatus({ isError: false, errMsg: null, isSubmitting: true });
     try {
       const response = await ajaxCall(
-        editId ? `/liveclass_update_view_v1/${editId}/` : "/liveclass_create_view/",
+        editId ? `/liveclass_update_view/${editId}/` : "/liveclass_create_view/",
         {
           headers: {
             Accept: "application/json",

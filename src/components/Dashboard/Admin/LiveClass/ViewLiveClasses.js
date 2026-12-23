@@ -188,7 +188,7 @@ const ViewLiveClasses = ({ activeTab, onEdit }) => {
 
   const openDelete = async (liveClass) => {
     const response = await ajaxCall(
-      `/liveclass_delete_view_v1/${liveClass.id}/`,
+      `/liveclass_delete_view/${liveClass.id}/`,
       {
         headers: {
           Accept: "application/json",
@@ -209,7 +209,7 @@ const ViewLiveClasses = ({ activeTab, onEdit }) => {
   const handleDelete = async (liveClass) => {
     setIsDeleting(true);
     const response = await ajaxCall(
-      `/liveclass_delete_view_v1/${liveClass.id}/`,
+      `/liveclass_delete_view/${liveClass.id}/`,
       {
         headers: {
           Accept: "application/json",
@@ -238,7 +238,7 @@ const ViewLiveClasses = ({ activeTab, onEdit }) => {
       setIsLoading(true);
       try {
         const response = await ajaxCall(
-          `/liveclass_list_view_v1/?live_class_type=${liveClassType}`,
+          `/liveclass_list_view/?live_class_type=${liveClassType}`,
           {
             headers: {
               Accept: "application/json",
