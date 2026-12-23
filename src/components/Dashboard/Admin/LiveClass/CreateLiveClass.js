@@ -393,13 +393,14 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
     const selectedStartTime = moment(createLiveClassData.start_time);
     const timeDiffInHours = selectedStartTime.diff(currentTime, "hours");
 
+    // 6 hour rule off for now
     // create only: start time at least 6 hours from now (start time is locked on edit)
-    if (!editId && timeDiffInHours < 6) {
-      setFormError(
-        "Please Select A Start Time At Least 6 Hours From The Current Time."
-      );
-      return;
-    }
+    // if (!editId && timeDiffInHours < 6) {
+    //   setFormError(
+    //     "Please Select A Start Time At Least 6 Hours From The Current Time."
+    //   );
+    //   return;
+    // }
     if (!validateForm(createLiveClassData, setFormError, !!editId)) return;
     if (editId) {
       saveLiveClass({
