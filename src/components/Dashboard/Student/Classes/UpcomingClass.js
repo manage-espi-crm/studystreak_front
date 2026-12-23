@@ -3,11 +3,32 @@ import { toast } from "react-toastify";
 import moment from "moment";
 import Table from "../../../UI/Table";
 import Loading from "../../../UI/Loading";
+import SmallModal from "../../../UI/Modal";
 import ajaxCall from "../../../../helpers/ajaxCall";
+import { CalendarX, Video } from "lucide-react";
+import ActionIconButton from "./ActionIconButton";
+import { joinLiveClass } from "./joinLiveClass";
+import { AttendanceStatus, attendanceStatus } from "./attendanceStatus";
 
-const UpcomingClass = ({ isLoading, classes, message }) => {
+const textCell = (params) => {
+  const text = params.valueFormatted || params.value || "-";
+  return (
+    <div className="text-truncate" title={text}>
+      {text}
+    </div>
+  );
+};
+
+const UpcomingClass = ({
+  isLoading,
+  classes,
+  message,
+  onBookingChange,
+  showClassType,
+  selectedDate,
+}) => {
   const [currentTime, setCurrentTime] = useState(moment());
-  const studentId = JSON.parse(localStorage.getItem("StudentID"));
+  const [cancelRow, setCancelRow] = useState(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -16,87 +37,65 @@ const UpcomingClass = ({ isLoading, classes, message }) => {
     return () => clearInterval(interval);
   }, []);
 
-  // Button is enable before 7 minutes from the start_time and disabled after 5 minutes by default
+  const isRegular = (item) => item.liveclasstype === "Regular Class";
+  const isEnded = (item) =>
+    moment(item.end_time).isBefore(currentTime) ||
+    (isRegular(item) && moment(selectedDate).isBefore(moment(), "day"));
+
   const handleJoinNow = (params) => {
-    const { id, start_time, join_url, liveclasstype } = params.data;
-
-    const classType = liveclasstype?.name;
-
-    const now = currentTime.format("HH:mm:ss");
-    const classStartTime = moment(start_time).format("HH:mm:ss");
-
-    const isButtonEnabled = moment(now, "HH:mm:ss").isBetween(
-      moment(classStartTime, "HH:mm:ss").subtract(7, "minutes"),
-      moment(classStartTime, "HH:mm:ss").add(7, "minutes")
-    );
-
-    const shouldDisableButton =
-      classType !== "Webinar" && classType !== "Counselling"
-        ? !isButtonEnabled
-        : false;
-
-    const buttonStyle =
-      classType !== "Webinar" && classType !== "Counselling"
-        ? { opacity: isButtonEnabled ? 1 : 0.5 }
-        : undefined;
-
+    const { id, join_url } = params.data;
+    const ended = isEnded(params.data);
     return (
-      <button
-        className="take-test"
-        onClick={() => {
-          window.open(join_url, "__blank");
-          gamificationSubmit(id);
-          studentJoinNow(id);
-        }}
-        disabled={shouldDisableButton}
-        style={buttonStyle}
-      >
-        Join Now
-      </button>
+      <div className="d-flex gap-2 align-items-center h-100">
+        <ActionIconButton
+          type="join"
+          title={ended ? "Class has ended" : "Join class on Zoom"}
+          onClick={() => joinLiveClass(id, join_url)}
+          disabled={ended}
+        >
+          <Video size={16} fill="currentColor" />
+        </ActionIconButton>
+        {!isRegular(params.data) && handleCancel(params)}
+      </div>
     );
   };
 
-  const handleBook = () => <button className="given-tag">Booked</button>;
-
-  const gamificationSubmit = async (classID) => {
-    const data = {
-      model: "Live Class",
-      object_id: classID,
-    };
-    try {
-      const response = await ajaxCall(
-        "/gamification/points/",
-        {
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${
-              JSON.parse(localStorage.getItem("loginInfo"))?.accessToken
-            }`,
-          },
-          method: "POST",
-          body: JSON.stringify(data),
-        },
-        8000
-      );
-      if (response.status === 201) {
-        toast.success("Points Updated Successfully");
-      } else {
-        console.log("error");
-      }
-    } catch (error) {
-      console.log("error", error);
+  // Booked, plus Present / Absent after class
+  const handleBook = (params) => {
+    const status = attendanceStatus(params.data, selectedDate);
+    if (isRegular(params.data)) {
+      return <AttendanceStatus status={status} />;
     }
+    return (
+      <div className="d-flex gap-1 align-items-center h-100">
+        <span className="badge bg-primary">Booked</span>
+        {status && <AttendanceStatus status={status} />}
+      </div>
+    );
   };
 
-  const studentJoinNow = async (classID) => {
-    const data = JSON.stringify({
-      live_class_id: classID,
-      student_id: studentId,
-    });
+  // cancel till cancel_minutes before class, disabled after that
+  const handleCancel = (params) => {
+    const cancelMinutes = params.data.cancel_minutes;
+    const canCancel = moment(params.data.start_time).diff(currentTime, "minutes") >= cancelMinutes;
+    return (
+      <ActionIconButton
+        type="cancel"
+        title={canCancel ? "Cancel booking" : `Cancel allowed only up to ${cancelMinutes} minutes before class`}
+        onClick={() => setCancelRow(params.data)}
+        disabled={!canCancel}
+      >
+        <CalendarX size={16} />
+      </ActionIconButton>
+    );
+  };
+
+  // cancel booking
+  const cancelClass = async (classID) => {
+    setCancelRow(null);
     try {
       const response = await ajaxCall(
-        "/students-join-live-class/",
+        "/liveclass/cancel/",
         {
           headers: {
             Accept: "application/json",
@@ -106,14 +105,15 @@ const UpcomingClass = ({ isLoading, classes, message }) => {
             }`,
           },
           method: "POST",
-          body: data,
+          body: JSON.stringify({ live_class_id: classID }),
         },
         8000
       );
       if (response.status === 200) {
-        toast.success("Join Successfully");
+        toast.success("Class Cancelled Successfully");
+        onBookingChange();
       } else {
-        console.log("error");
+        toast.error(response?.data?.message || "Some Problem Occurred");
       }
     } catch (error) {
       console.log("error", error);
@@ -122,56 +122,102 @@ const UpcomingClass = ({ isLoading, classes, message }) => {
 
   const columns = [
     {
+      headerName: "No.",
+      colId: "no",
+      cellRenderer: (params) => params.rowIndex + 1,
+      flex: 0,
+      width: 75,
+      minWidth: 75,
+    },
+    {
       headerName: "Join Now",
+      colId: "join_now",
       cellRenderer: handleJoinNow,
-    },
-    { headerName: "Meeting Title", field: "meeting_title" },
-    { headerName: "Description", field: "meeting_description" },
-    {
-      headerName: "Start Date",
-      field: "start_time",
-      cellRenderer: (params) => moment(params.value).format("lll"),
-    },
-    {
-      headerName: "End Date",
-      field: "end_time",
-      cellRenderer: (params) => moment(params.value).format("lll"),
-    },
-    {
-      headerName: "Batch Name",
-      field: "select_batch",
-      cellRenderer: (params) => (
-        <div>
-          {params.data.select_batch
-            ?.map((item) => item.batch_name)
-            .join(", ") || "-"}
-        </div>
-      ),
+      flex: 0,
+      width: 110,
+      minWidth: 110,
     },
     {
       headerName: "Course Name",
-      field: "select_course",
-      cellRenderer: (params) => (
-        <div>
-          {params.data.select_course
-            ?.map((item) => item.Course_Title)
-            .join(", ") || "-"}
-        </div>
-      ),
+      field: "course_names",
+      cellRenderer: textCell,
+    },
+    {
+      headerName: "Class Type",
+      field: "class_type_name",
+      cellRenderer: textCell,
+      hide: !showClassType,
+    },
+    {
+      headerName: "Batch Name",
+      valueGetter: (params) =>
+        params.data.select_batch?.map((item) => item.batch_name).join(", "),
+      cellRenderer: textCell,
+    },
+    {
+      headerName: "Start DateTime",
+      field: "start_time",
+      valueFormatter: (params) => moment(params.value).format("lll"),
+      cellRenderer: textCell,
+      flex: 0,
+      width: 200,
+      minWidth: 200,
+    },
+    {
+      headerName: "End DateTime",
+      field: "end_time",
+      valueFormatter: (params) => moment(params.value).format("lll"),
+      cellRenderer: textCell,
+      flex: 0,
+      width: 200,
+      minWidth: 200,
     },
     {
       headerName: "Status",
       field: "status",
       cellRenderer: handleBook,
+      flex: 0,
+      width: 150,
+      minWidth: 150,
     },
-  ];
+  ].map((column) => ({ flex: 1, minWidth: 160, ...column }));
 
-  return isLoading ? (
-    <Loading />
-  ) : classes.length > 0 ? (
-    <Table rowData={classes} columnDefs={columns} />
-  ) : (
-    <h5 className="text-center text-danger">{message}</h5>
+  return (
+    <>
+      {isLoading ? (
+        <Loading />
+      ) : classes.length > 0 ? (
+        <Table rowData={classes} columnDefs={columns} />
+      ) : (
+        <h5 className="text-center text-danger">{message}</h5>
+      )}
+      {cancelRow && (
+        <SmallModal
+          centered
+          isOpen={!!cancelRow}
+          title="Cancel Class"
+          footer={
+            <div className="d-flex gap-2">
+              <button
+                className="default__button"
+                onClick={() => setCancelRow(null)}
+              >
+                No
+              </button>
+              <button
+                className="default__button"
+                onClick={() => cancelClass(cancelRow.id)}
+              >
+                Yes, Cancel
+              </button>
+            </div>
+          }
+          onClose={() => setCancelRow(null)}
+        >
+          Are you sure you want to cancel "{cancelRow.meeting_title}"?
+        </SmallModal>
+      )}
+    </>
   );
 };
 

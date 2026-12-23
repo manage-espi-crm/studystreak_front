@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
 import Tab from "../../../UI/Tab";
 import ClassList from "../Classes/ClassList";
 import ajaxCall from "../../../../helpers/ajaxCall";
@@ -13,12 +12,10 @@ const GroupDoubtSolving = ({
   solvingClassBook,
   selectedDate,
   onDataFetch,
+  onBookingChange,
 }) => {
-  const location = useLocation();
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState(
-    location?.state?.activeTab === "Group Doubt" ? "Available Slot" : "Upcoming"
-  );
+  const [activeTab, setActiveTab] = useState("Upcoming");
   const [groupDoubtSolvingClass, setGroupDoubtSolvingClass] = useState([]);
 
   const handleTabChange = (tab) => {
@@ -29,8 +26,9 @@ const GroupDoubtSolving = ({
     setIsLoading(true);
     (async () => {
       try {
+        const category = JSON.parse(localStorage.getItem("course"))?.course_category || "";
         const response = await ajaxCall(
-          "/liveclass/studentonly/?liveClassType=Group-Doubt Solving",
+          `/liveclass/studentonly/?liveClassType=Group-Doubt Solving&category=${encodeURIComponent(category)}`,
           {
             headers: {
               Accept: "application/json",
@@ -59,8 +57,8 @@ const GroupDoubtSolving = ({
   }, []);
 
   const groupDoubtSolvingClasses = () => {
-    return groupDoubtSolvingClass?.filter(({ start_time, end_time }) =>
-      filterByDateRange(start_time, end_time, selectedDate)
+    return groupDoubtSolvingClass?.filter(({ start_time, end_time, class_dates }) =>
+      filterByDateRange(start_time, end_time, selectedDate, class_dates)
     );
   };
 
@@ -88,6 +86,7 @@ const GroupDoubtSolving = ({
         >
           <div className="row">
             <UpcomingClass
+              onBookingChange={onBookingChange}
               isLoading={isLoading}
               classes={groupSolvingClasses}
               message="No Upcoming Group Doubt Solving Classes Available !!, Please Schedule Your Classes"
@@ -101,6 +100,10 @@ const GroupDoubtSolving = ({
         >
           <div className="row">
             <ClassList
+              onBookingChange={() => {
+                onBookingChange();
+                setActiveTab("Upcoming");
+              }}
               count={count}
               isLoading={isLoading}
               classes={groupClasses}

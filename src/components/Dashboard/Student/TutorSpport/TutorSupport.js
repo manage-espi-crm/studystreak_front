@@ -5,16 +5,17 @@ import ajaxCall from "../../../../helpers/ajaxCall";
 import UpcomingClass from "../Classes/UpcomingClass";
 import { filterByDateRange } from "../Classes/filterByDateRange";
 
-const tabs = [{ name: "Upcoming" }, { name: "Tutor Support" }];
+const tabs = [{ name: "Upcoming" }, { name: "Available Slot" }];
 
 const TutorSupport = ({
   count,
   solvingClassBook,
   selectedDate,
   onDataFetch,
+  onBookingChange,
 }) => {
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("Tutor Support");
+  const [activeTab, setActiveTab] = useState("Upcoming");
   const [tutorSupportClass, setTutorSupportClass] = useState([]);
 
   const handleTabChange = (tab) => {
@@ -25,8 +26,9 @@ const TutorSupport = ({
     setIsLoading(true);
     (async () => {
       try {
+        const category = JSON.parse(localStorage.getItem("course"))?.course_category || "";
         const response = await ajaxCall(
-          "/liveclass/studentonly/?liveClassType=Tutor Support",
+          `/liveclass/studentonly/?liveClassType=Tutor Support&category=${encodeURIComponent(category)}`,
           {
             headers: {
               Accept: "application/json",
@@ -55,8 +57,8 @@ const TutorSupport = ({
   }, []);
 
   const tutorData = () => {
-    return tutorSupportClass.filter(({ start_time, end_time }) =>
-      filterByDateRange(start_time, end_time, selectedDate)
+    return tutorSupportClass.filter(({ start_time, end_time, class_dates }) =>
+      filterByDateRange(start_time, end_time, selectedDate, class_dates)
     );
   };
 
@@ -84,6 +86,7 @@ const TutorSupport = ({
         >
           <div className="row">
             <UpcomingClass
+              onBookingChange={onBookingChange}
               isLoading={isLoading}
               classes={tutorClasses}
               message="No Upcoming Tuotor Support Classes Available !!, Please Schedule Your Tuotor Support Classes"
@@ -92,11 +95,15 @@ const TutorSupport = ({
         </div>
         <div
           className={`tab-pane fade ${
-            activeTab === "Tutor Support" ? "show active" : ""
+            activeTab === "Available Slot" ? "show active" : ""
           }`}
         >
           <div className="row">
             <ClassList
+              onBookingChange={() => {
+                onBookingChange();
+                setActiveTab("Upcoming");
+              }}
               count={count}
               isLoading={isLoading}
               classes={tutorSupportClasses}

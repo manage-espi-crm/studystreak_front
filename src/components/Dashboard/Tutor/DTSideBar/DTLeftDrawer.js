@@ -15,14 +15,26 @@ import {
 import MuiDrawer from "@mui/material/Drawer";
 import MuiAppBar from "@mui/material/AppBar";
 import NavBar from "../../../NavBar/NavBar";
-import { CassetteTape, LogOut } from "lucide-react";
+import { /* CalendarClock, */ CassetteTape, ClipboardCheck, LogOut } from "lucide-react";
 
 const menuList = [
   {
     name: "Live Class",
     icon: <CassetteTape />,
-    link: "/tutor-liveClass",
+    link: "/liveClass",
   },
+  {
+    name: "Live Class Report",
+    icon: <ClipboardCheck />,
+    link: "/live-class-report",
+  },
+  // Hidden: admin now creates slots and assigns them to Faculty/Tutor users.
+  // The page and route are kept; restore this entry to show the menu again.
+  // {
+  //   name: "Manage Slots",
+  //   icon: <CalendarClock />,
+  //   link: "/slots",
+  // },
   {
     name: "Logout",
     icon: <LogOut />,
@@ -30,7 +42,7 @@ const menuList = [
   },
 ];
 
-const drawerWidth = 200;
+const drawerWidth = 210;
 
 const openedMixin = (theme) => ({
   width: drawerWidth,

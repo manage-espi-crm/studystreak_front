@@ -5,11 +5,17 @@ import Tab from "../../../UI/Tab";
 import { filterByDateRange } from "../Classes/filterByDateRange";
 import UpcomingClass from "../Classes/UpcomingClass";
 
-const tabs = [{ name: "Upcoming" }, { name: "Webinar" }];
+const tabs = [{ name: "Upcoming" }, { name: "Available Slot" }];
 
-const Webinar = ({ count, solvingClassBook, selectedDate, onDataFetch }) => {
+const Webinar = ({
+  count,
+  solvingClassBook,
+  selectedDate,
+  onDataFetch,
+  onBookingChange,
+}) => {
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("Webinar");
+  const [activeTab, setActiveTab] = useState("Upcoming");
   const [webinar, setWebinar] = useState([]);
 
   const handleTabChange = (tab) => {
@@ -20,8 +26,9 @@ const Webinar = ({ count, solvingClassBook, selectedDate, onDataFetch }) => {
     setIsLoading(true);
     (async () => {
       try {
+        const category = JSON.parse(localStorage.getItem("course"))?.course_category || "";
         const response = await ajaxCall(
-          "/liveclass/studentonly/?liveClassType=Webinar",
+          `/liveclass/studentonly/?liveClassType=Webinar&category=${encodeURIComponent(category)}`,
           {
             headers: {
               Accept: "application/json",
@@ -50,8 +57,8 @@ const Webinar = ({ count, solvingClassBook, selectedDate, onDataFetch }) => {
   }, []);
 
   const webinarData = () => {
-    return webinar.filter(({ start_time, end_time }) =>
-      filterByDateRange(start_time, end_time, selectedDate)
+    return webinar.filter(({ start_time, end_time, class_dates }) =>
+      filterByDateRange(start_time, end_time, selectedDate, class_dates)
     );
   };
 
@@ -79,6 +86,7 @@ const Webinar = ({ count, solvingClassBook, selectedDate, onDataFetch }) => {
         >
           <div className="row">
             <UpcomingClass
+              onBookingChange={onBookingChange}
               isLoading={isLoading}
               classes={webinarClass}
               message="No Upcoming Webinar Available !!, Please Schedule Your Webinar"
@@ -87,11 +95,15 @@ const Webinar = ({ count, solvingClassBook, selectedDate, onDataFetch }) => {
         </div>
         <div
           className={`tab-pane fade ${
-            activeTab === "Webinar" ? "show active" : ""
+            activeTab === "Available Slot" ? "show active" : ""
           }`}
         >
           <div className="row">
             <ClassList
+              onBookingChange={() => {
+                onBookingChange();
+                setActiveTab("Upcoming");
+              }}
               count={count}
               isLoading={isLoading}
               classes={webinarClasses}

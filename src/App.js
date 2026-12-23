@@ -75,7 +75,7 @@ import FreeMockTest from "./components/Dashboard/Student/PTE/FreeMockTest/FreeMo
 import ADashboard from "./components/Dashboard/Admin/Dashboard/Dashboard";
 import Users from "./components/Dashboard/Admin/Users/Users";
 import Student from "./components/Dashboard/Admin/Student/Student";
-import LiveClassReport from "./components/Dashboard/Admin/LiveClassReport/LiveClassReport";
+import LiveClassReport from "./components/Dashboard/LiveClassReport/LiveClassReport";
 import Package from "./components/Dashboard/Admin/Package/Package";
 import Course from "./components/Dashboard/Admin/Course/Course";
 import Exam from "./components/Dashboard/Admin/Exam/Exam";
@@ -92,10 +92,14 @@ import Testimonial from "./components/Dashboard/Admin/Testimonial/Testimonial";
 import Coupon from "./components/Dashboard/Admin/Coupon/Coupon";
 import ALesson from "./components/Dashboard/Admin/Lesson/Lesson";
 import APodcast from "./components/Dashboard/Admin/Podcast/Podcast";
+import Slot from "./components/Dashboard/Slot/Slot";
 
 //------------------------> Tutor <------------------------------------------
 
 import TLiveClass from "./components/Dashboard/Tutor/LiveClass/LiveClass";
+
+//------------------------> Faculty <------------------------------------------
+
 
 //------------------------> Exam <------------------------------------------
 
@@ -226,10 +230,6 @@ const App = () => {
             />
             <Route path="/admin-users" Component={withBootstrap(Users)} />
             <Route path="/admin-student" Component={withBootstrap(Student)} />
-            <Route
-              path="/admin-live-class-report"
-              Component={withBootstrap(LiveClassReport)}
-            />
             <Route path="/admin-package" Component={withBootstrap(Package)} />
             <Route path="/admin-course" Component={withBootstrap(Course)} />
             <Route path="/admin-exam" Component={withBootstrap(Exam)} />
@@ -237,7 +237,12 @@ const App = () => {
               path="/admin-liveClass"
               Component={withBootstrap(LiveClass)}
             />
+            <Route
+              path="/admin-live-class-report"
+              Component={withBootstrap(LiveClassReport)}
+            />
             <Route path="/admin-batch" Component={withBootstrap(Batch)} />
+            <Route path="/admin-slots" Component={withBootstrap(Slot)} />
             <Route path="/admin-badges" Component={withBootstrap(Badge)} />
             <Route
               path="/admin-flashCard"
@@ -276,9 +281,11 @@ const App = () => {
           </Route>
 
           <Route element={<TutorNavBarRoute isProtected={true} />}>
+            <Route path="/liveClass" Component={withBootstrap(TLiveClass)} />
+            <Route path="/slots" Component={withBootstrap(Slot)} />
             <Route
-              path="/tutor-liveClass"
-              Component={withBootstrap(TLiveClass)}
+              path="/live-class-report"
+              Component={withBootstrap(LiveClassReport)}
             />
           </Route>
 

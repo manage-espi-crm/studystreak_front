@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
 import Tab from "../../../UI/Tab";
 import ClassList from "../Classes/ClassList";
 import ajaxCall from "../../../../helpers/ajaxCall";
@@ -13,14 +12,10 @@ const SpeakingPractice = ({
   solvingClassBook,
   selectedDate,
   onDataFetch,
+  onBookingChange,
 }) => {
-  const location = useLocation();
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState(
-    location?.state?.activeTab === "Speaking Practice"
-      ? "Available Slot"
-      : "Upcoming"
-  );
+  const [activeTab, setActiveTab] = useState("Upcoming");
   const [speakingSolvingClass, setSpeakingSolvingClass] = useState([]);
 
   const handleTabChange = (tab) => {
@@ -31,8 +26,9 @@ const SpeakingPractice = ({
     setIsLoading(true);
     (async () => {
       try {
+        const category = JSON.parse(localStorage.getItem("course"))?.course_category || "";
         const response = await ajaxCall(
-          "/liveclass/studentonly/?liveClassType=Speaking-Practice",
+          `/liveclass/studentonly/?liveClassType=Speaking-Practice&category=${encodeURIComponent(category)}`,
           {
             headers: {
               Accept: "application/json",
@@ -61,8 +57,8 @@ const SpeakingPractice = ({
   }, []);
 
   const speakingClasses = () => {
-    return speakingSolvingClass?.filter(({ start_time, end_time }) =>
-      filterByDateRange(start_time, end_time, selectedDate)
+    return speakingSolvingClass?.filter(({ start_time, end_time, class_dates }) =>
+      filterByDateRange(start_time, end_time, selectedDate, class_dates)
     );
   };
 
@@ -90,6 +86,7 @@ const SpeakingPractice = ({
         >
           <div className="row">
             <UpcomingClass
+              onBookingChange={onBookingChange}
               isLoading={isLoading}
               classes={speackingClasses}
               message="No Upcoming Speaking Practice Classes Available !!, Please Schedule Your Classes"
@@ -103,6 +100,10 @@ const SpeakingPractice = ({
         >
           <div className="row">
             <ClassList
+              onBookingChange={() => {
+                onBookingChange();
+                setActiveTab("Upcoming");
+              }}
               count={count}
               isLoading={isLoading}
               classes={speakingPracticeClasses}

@@ -2,6 +2,7 @@ import moment from "moment";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import ajaxCall from "../../../../../helpers/ajaxCall";
+import { joinLiveClass } from "../../Classes/joinLiveClass";
 
 const SpeakingSlots = () => {
   const [upcomingSSClass, setUpcomingSSClass] = useState({});
@@ -14,8 +15,10 @@ const SpeakingSlots = () => {
   useEffect(() => {
     const fetchUpcomingSSData = async () => {
       try {
+        // selected category from dashboard
+        const category = JSON.parse(localStorage.getItem("course"))?.course_category || "";
         const response = await ajaxCall(
-          "/liveclass/studentonly/?liveClassType=Speaking-Practice",
+          `/liveclass/studentonly/?liveClassType=Speaking-Practice&category=${encodeURIComponent(category)}`,
           {
             headers: {
               Accept: "application/json",
@@ -28,11 +31,31 @@ const SpeakingSlots = () => {
           },
           8000
         );
+        const bookedResponse = await ajaxCall(
+          "/student/course-enrollment/details/",
+          {
+            headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${
+                JSON.parse(localStorage.getItem("loginInfo"))?.accessToken
+              }`,
+            },
+            method: "GET",
+          },
+          8000
+        );
+        const bookedIds = (
+          bookedResponse?.data?.student_details?.Live_class_enroll || []
+        ).map((item) => item?.id);
         if (response?.status === 200) {
           console.log("Speaking Classes Data:", response?.data);
-          // Find the next upcoming class (where start_time is in the future - hasn't started yet)
           const upcomingClasses = response?.data
-            ?.filter((cls) => moment(cls.start_time).isAfter(now))
+            ?.filter(
+              (cls) =>
+                moment(cls.end_time).isAfter(now) &&
+                bookedIds.includes(cls.id)
+            )
             .sort((a, b) => moment(a.start_time).diff(moment(b.start_time)));
           
           console.log("Upcoming Speaking Classes:", upcomingClasses);
@@ -84,6 +107,10 @@ const SpeakingSlots = () => {
               to={upcomingSSClass?.join_url}
               target="_blank"
               className="text-decoration-none"
+              onClick={(event) => {
+                event.preventDefault();
+                joinLiveClass(upcomingSSClass.id, upcomingSSClass.join_url);
+              }}
             >
               <div>Join now {">>"}</div>
             </Link>
