@@ -42,7 +42,6 @@ import ErrorPage from "./pages/ErrorPage/ErrorPage";
 import StudentNavBarRoute from "./layout/StudentNavBarRoute";
 import AdminNavBarRoute from "./layout/AdminNavBarRoute";
 import TutorNavBarRoute from "./layout/TutorNavBarRoute";
-import FacultyNavBarRoute from "./layout/FacultyNavBarRoute";
 
 //-----------------------> Student <----------------------------------------------
 
@@ -93,18 +92,14 @@ import Testimonial from "./components/Dashboard/Admin/Testimonial/Testimonial";
 import Coupon from "./components/Dashboard/Admin/Coupon/Coupon";
 import ALesson from "./components/Dashboard/Admin/Lesson/Lesson";
 import APodcast from "./components/Dashboard/Admin/Podcast/Podcast";
-import ASlot from "./components/Dashboard/Admin/Slot/Slot";
+import Slot from "./components/Dashboard/Slot/Slot";
 
 //------------------------> Tutor <------------------------------------------
 
 import TLiveClass from "./components/Dashboard/Tutor/LiveClass/LiveClass";
-import TSlot from "./components/Dashboard/Tutor/Slot/Slot";
 
 //------------------------> Faculty <------------------------------------------
 
-import FacultyDashboard from "./components/Dashboard/Faculty/Dashboard/FacultyDashboard";
-import FSlot from "./components/Dashboard/Faculty/Slot/Slot";
-import FLiveClass from "./components/Dashboard/Faculty/LiveClass/LiveClass";
 
 //------------------------> Exam <------------------------------------------
 
@@ -247,7 +242,7 @@ const App = () => {
               Component={withBootstrap(LiveClassReport)}
             />
             <Route path="/admin-batch" Component={withBootstrap(Batch)} />
-            <Route path="/admin-slots" Component={withBootstrap(ASlot)} />
+            <Route path="/admin-slots" Component={withBootstrap(Slot)} />
             <Route path="/admin-badges" Component={withBootstrap(Badge)} />
             <Route
               path="/admin-flashCard"
@@ -286,29 +281,10 @@ const App = () => {
           </Route>
 
           <Route element={<TutorNavBarRoute isProtected={true} />}>
+            <Route path="/liveClass" Component={withBootstrap(TLiveClass)} />
+            <Route path="/slots" Component={withBootstrap(Slot)} />
             <Route
-              path="/tutor-liveClass"
-              Component={withBootstrap(TLiveClass)}
-            />
-            <Route path="/tutor-slots" Component={withBootstrap(TSlot)} />
-            <Route
-              path="/tutor-live-class-report"
-              Component={withBootstrap(LiveClassReport)}
-            />
-          </Route>
-
-          <Route element={<FacultyNavBarRoute isProtected={true} />}>
-            <Route
-              path="/faculty-dashboard"
-              Component={withBootstrap(FacultyDashboard)}
-            />
-            <Route path="/faculty-slots" Component={withBootstrap(FSlot)} />
-            <Route
-              path="/faculty-liveClass"
-              Component={withBootstrap(FLiveClass)}
-            />
-            <Route
-              path="/faculty-live-class-report"
+              path="/live-class-report"
               Component={withBootstrap(LiveClassReport)}
             />
           </Route>

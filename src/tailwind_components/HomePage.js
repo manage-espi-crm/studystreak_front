@@ -130,9 +130,9 @@ const HomePage = () => {
         if (userRole === "admin") {
           navigate("/admin-dashboard");
         } else if (userRole === "Tutor") {
-          navigate("/tutor-liveClass");
+          navigate("/liveClass");
         } else if (userRole === "Faculty") {
-          navigate("/faculty-dashboard");
+          navigate("/liveClass");
         } else {
           // Default to student dashboard for any other logged-in user
           navigate("/studentDashboard");

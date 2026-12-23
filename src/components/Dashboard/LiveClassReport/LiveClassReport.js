@@ -10,12 +10,11 @@ import SmallModal from "../../UI/Modal";
 import { AttendanceStatus } from "../Student/Classes/attendanceStatus";
 import DASideBar from "../Admin/DASideBar/DASideBar";
 import DTSideBar from "../Tutor/DTSideBar/DTSideBar";
-import DFSideBar from "../Faculty/DFSideBar/DFSideBar";
 
 const sideBars = {
   admin: DASideBar,
   Tutor: DTSideBar,
-  Faculty: DFSideBar,
+  Faculty: DTSideBar,
 };
 
 const liveClassTypes = [

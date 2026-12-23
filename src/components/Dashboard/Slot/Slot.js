@@ -1,12 +1,17 @@
-import React, { useState } from "react";
-import DTSideBar from "../DTSideBar/DTSideBar";
-import Tab from "../../../UI/Tab";
-import SlotForm from "../../Slot/SlotForm";
-import ViewSlots from "../../Slot/ViewSlots";
+import { useState } from "react";
+import DASideBar from "../Admin/DASideBar/DASideBar";
+import DTSideBar from "../Tutor/DTSideBar/DTSideBar";
+import Tab from "../../UI/Tab";
+import SlotForm from "./SlotForm";
+import ViewSlots from "./ViewSlots";
 
 const tabs = [{ name: "View Slots" }, { name: "Create Slot" }];
 
+// Admin: creates slots, assigns them to Faculty/Tutor users and manages every slot.
+// Tutor / Faculty: only their own slots.
 const Slot = () => {
+  const role = JSON.parse(localStorage.getItem("loginInfo"))?.user_role || "";
+  const isAdmin = role === "admin";
   const [activeTab, setActiveTab] = useState("View Slots");
 
   const handleTabChange = (tab) => {
@@ -20,7 +25,7 @@ const Slot = () => {
           <div className="dashboard">
             <div className="container-fluid full__width__padding">
               <div className="row">
-                <DTSideBar />
+                {isAdmin ? <DASideBar /> : <DTSideBar />}
                 <div className="col-xl-12 col-lg-12 col-md-12">
                   <div className="dashboard__content__wraper common-background-color-across-app">
                     <div className="dashboard__section__title">
@@ -39,7 +44,11 @@ const Slot = () => {
                           }`}
                         >
                           <div className="row">
-                            <ViewSlots key={activeTab} activeTab={activeTab} />
+                            <ViewSlots
+                              key={activeTab}
+                              activeTab={activeTab}
+                              isAdmin={isAdmin}
+                            />
                           </div>
                         </div>
                         <div
@@ -48,7 +57,7 @@ const Slot = () => {
                           }`}
                         >
                           <div className="row">
-                            <SlotForm setActiveTab={setActiveTab} />
+                            <SlotForm setActiveTab={setActiveTab} isAdmin={isAdmin} />
                           </div>
                         </div>
                       </div>

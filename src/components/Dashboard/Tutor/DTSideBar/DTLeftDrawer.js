@@ -21,19 +21,19 @@ const menuList = [
   {
     name: "Live Class",
     icon: <CassetteTape />,
-    link: "/tutor-liveClass",
+    link: "/liveClass",
   },
   {
     name: "Live Class Report",
     icon: <ClipboardCheck />,
-    link: "/tutor-live-class-report",
+    link: "/live-class-report",
   },
   // Hidden: admin now creates slots and assigns them to Faculty/Tutor users.
   // The page and route are kept; restore this entry to show the menu again.
   // {
   //   name: "Manage Slots",
   //   icon: <CalendarClock />,
-  //   link: "/tutor-slots",
+  //   link: "/slots",
   // },
   {
     name: "Logout",
