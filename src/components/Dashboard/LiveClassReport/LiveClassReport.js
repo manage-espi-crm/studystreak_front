@@ -147,8 +147,8 @@ const columns = [
   },
   textColumn("Booked At", "booked_at", 180),
   textColumn("Cancelled At", "cancelled_at", 180),
-  textColumn("Joined At", "join_time", 140),
-  textColumn("Left At", "leave_time", 140),
+  textColumn("Joined At", "joined_at", 180),
+  textColumn("Left At", "left_at", 180),
   textColumn("Duration", "duration", 140),
 ];
 
@@ -239,8 +239,8 @@ const LiveClassReport = () => {
             booked: item.booked,
             cancelled: item.cancelled,
             attendance: item.status,
-            join_time: formatTime(item.join_time),
-            leave_time: formatTime(item.leave_time),
+            joined_at: formatDateTime(item.joined_at),
+            left_at: formatDateTime(item.left_at),
             duration: formatDuration(item.seconds),
             booked_at: formatDateTime(item.booked_at),
             cancelled_at: formatDateTime(item.cancelled_at),
