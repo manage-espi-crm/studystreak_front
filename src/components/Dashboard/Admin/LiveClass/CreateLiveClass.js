@@ -590,7 +590,6 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
                       type: "reset",
                       payload: { ...initialLiveClassData, liveclasstype: val },
                     });
-                    setActiveButton("batch");
                     setAttachmentDoc(false);
                     setFormStatus(initialSubmit);
                   }}
