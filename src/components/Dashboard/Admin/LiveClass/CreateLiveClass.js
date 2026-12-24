@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer, useState } from "react";
+import React, { useEffect, useReducer, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { Spinner } from "react-bootstrap";
@@ -105,6 +105,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
   const [sessionList, setSessionList] = useState([]);
   const [sessionLoading, setSessionLoading] = useState(false);
   const [showSessions, setShowSessions] = useState(false);
+  const sessionOpenedFor = useRef("");
   const [createCheck, setCreateCheck] = useState(null);
   const [editLoaded, setEditLoaded] = useState(!editId);
   const authData = useSelector((state) => state.authStore);
@@ -206,6 +207,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
   useEffect(() => {
     if (!sessionUrl) {
       setSessionList([]);
+      sessionOpenedFor.current = "";
       return;
     }
     let active = true;
@@ -226,7 +228,11 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
       if (!active) return;
       setSessionList(response.status === 200 ? response.data : []);
       setSessionLoading(false);
-      setShowSessions(true);
+      const sessionKey = `${sessionUrl}&course=${courseId}`;
+      if (sessionOpenedFor.current !== sessionKey) {
+        sessionOpenedFor.current = sessionKey;
+        setShowSessions(true);
+      }
     })();
     return () => {
       active = false;
