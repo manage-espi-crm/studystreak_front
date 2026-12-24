@@ -39,13 +39,16 @@ const validateForm = (createLiveClassData, setFormError, isEdit) => {
     setFormError("Live Class Type is Required");
     return false;
   }
-  // batch or course required, except master / demo
+  // batch or course required, except master / demo and public counselling
   const isMasterOrDemo =
     createLiveClassData.liveclasstype === 8 ||
     createLiveClassData.liveclasstype === 9;
+  const isPublicCounselling =
+    createLiveClassData.liveclasstype === 5 && createLiveClassData.is_public;
   if (
     !isEdit &&
     !isMasterOrDemo &&
+    !isPublicCounselling &&
     !createLiveClassData.select_batchId?.length &&
     !createLiveClassData.select_courseId?.length
   ) {
@@ -159,6 +162,9 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
   const isMasterOrDemo =
     createLiveClassData.liveclasstype === 8 ||
     createLiveClassData.liveclasstype === 9;
+  const isPublicCounselling =
+    createLiveClassData.liveclasstype === 5 && createLiveClassData.is_public;
+  const batchOptional = isMasterOrDemo || isPublicCounselling;
 
   const hasRegistrationLimit =
     createLiveClassData.liveclasstype >= 2 &&
@@ -198,7 +204,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
     createLiveClassData.liveclasstype &&
     startDate &&
     endDate &&
-    (isMasterOrDemo || batchId || courseId)
+    (batchOptional || batchId || courseId)
       ? `/liveclass_tutor_sessions/?liveclasstype=${createLiveClassData.liveclasstype
       }&start_date=${startDate}&end_date=${endDate}${batchId ? `&batch=${batchId}` : ""}`
       : "";
@@ -561,22 +567,22 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
     <>
       <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
         <button
-          className={`default__button ${activeButton === "batch" && !isMasterOrDemo
+          className={`default__button ${activeButton === "batch" && !batchOptional
             ? "active bg-success"
             : ""
             }`}
           onClick={() => handleButtonClick("batch")}
-          disabled={isMasterOrDemo || !!editId}
+          disabled={batchOptional || !!editId}
         >
           Batch
         </button>
         <button
-          className={`default__button ${activeButton === "course" && !isMasterOrDemo
+          className={`default__button ${activeButton === "course" && !batchOptional
             ? "active bg-success"
             : ""
             }`}
           onClick={() => handleButtonClick("course")}
-          disabled={isMasterOrDemo || !!editId}
+          disabled={batchOptional || !!editId}
         >
           Course
         </button>
@@ -612,9 +618,9 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
                 style={{ position: "relative" }}
               >
                 <div className="dashboard__select__heading">
-                  <span>Batch {!isMasterOrDemo && <span className="text-danger" style={{ display: "inline" }}>*</span>}</span>
+                  <span>Batch {!batchOptional && <span className="text-danger" style={{ display: "inline" }}>*</span>}</span>
                 </div>
-                <div className={`dashboard__selector${locked(isMasterOrDemo || !!editId)}`}>
+                <div className={`dashboard__selector${locked(batchOptional || !!editId)}`}>
                   <SingleSelection
                     value={createLiveClassData.select_batchId?.[0] || ""}
                     onChange={(val) => {
@@ -634,7 +640,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
                     objKey={["batch_name"]}
                     isSearch={true}
                     withBlankOption={true}
-                    disabled={isMasterOrDemo || !!editId}
+                    disabled={batchOptional || !!editId}
                   />
                 </div>
                 {batchInfo && (
@@ -656,9 +662,9 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
             {activeButton === "course" && (
               <div className="col-xl-6 col-lg-6 col-md-6 col-12">
                 <div className="dashboard__select__heading">
-                  <span>Course {!isMasterOrDemo && <span className="text-danger" style={{ display: "inline" }}>*</span>}</span>
+                  <span>Course {!batchOptional && <span className="text-danger" style={{ display: "inline" }}>*</span>}</span>
                 </div>
-                <div className={`dashboard__selector${locked(isMasterOrDemo || !!editId)}`}>
+                <div className={`dashboard__selector${locked(batchOptional || !!editId)}`}>
                   <SingleSelection
                     value={createLiveClassData.select_courseId?.[0] || ""}
                     onChange={(val) => {
@@ -672,7 +678,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
                     objKey={["Course_Title"]}
                     isSearch={true}
                     withBlankOption={true}
-                    disabled={isMasterOrDemo || !!editId}
+                    disabled={batchOptional || !!editId}
                   />
                 </div>
               </div>
@@ -843,6 +849,13 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
                         type: "is_public",
                         value: e.target.checked,
                       });
+                      if (e.target.checked && createLiveClassData.liveclasstype === 5) {
+                        dispatchCreateLiveClass({ type: "select_batch", value: [] });
+                        dispatchCreateLiveClass({ type: "select_batchId", value: [] });
+                        dispatchCreateLiveClass({ type: "select_course", value: [] });
+                        dispatchCreateLiveClass({ type: "select_courseId", value: [] });
+                        clearSession();
+                      }
                     }}
                   />{" "}
                   <label>Public</label>
