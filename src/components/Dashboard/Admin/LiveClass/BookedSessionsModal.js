@@ -6,6 +6,7 @@ import Table from "../../../UI/Table";
 const columns = [
   {
     headerName: "No.",
+    colId: "no",
     width: 75,
     cellRenderer: (params) => params.rowIndex + 1,
   },
@@ -21,6 +22,7 @@ const columns = [
   },
   {
     headerName: "Time",
+    colId: "time",
     valueGetter: ({ data }) =>
       `${data.start_time.slice(0, 5)} - ${data.end_time.slice(0, 5)}`,
   },

@@ -156,6 +156,7 @@ const UpcomingClass = ({
     },
     {
       headerName: "Batch Name",
+      colId: "batch_name",
       valueGetter: (params) =>
         params.data.select_batch?.map((item) => item.batch_name).join(", "),
       cellRenderer: textCell,

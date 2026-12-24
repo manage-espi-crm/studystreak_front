@@ -229,6 +229,7 @@ const RecordedClasses = () => {
   const columns = [
     {
       headerName: "View",
+      colId: "view",
       cellRenderer: (params) => (
         <button
           className="take-test"
