@@ -20,7 +20,6 @@ const ACTION_COLORS = {
   delete: { color: "#c62828", background: "#ffebee" },
 };
 
-// Square icon button (SVG icon from lucide-react) with a tooltip.
 const ActionIconButton = ({ type, title, onClick, children }) => (
   <button
     type="button"
@@ -42,7 +41,6 @@ const ActionIconButton = ({ type, title, onClick, children }) => (
   </button>
 );
 
-// Grey pill used for time, length, gap and breaks in the list.
 const Pill = ({ children }) => (
   <span
     className="badge rounded-pill bg-light text-dark border fw-normal"
@@ -171,7 +169,6 @@ const ViewSlots = ({ activeTab, isAdmin = false, readOnly = false }) => {
       headerName: "Breaks",
       field: "breaks",
       width: 200,
-      // Grow the row so every break gets its own line.
       autoHeight: true,
       cellStyle: { lineHeight: "normal" },
       valueGetter: (params) =>

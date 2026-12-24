@@ -7,8 +7,6 @@ import ViewSlots from "./ViewSlots";
 
 const tabs = [{ name: "View Slots" }, { name: "Create Slot" }];
 
-// Admin: creates slots, assigns them to Faculty/Tutor users and manages every slot.
-// Tutor / Faculty: only their own slots.
 const Slot = () => {
   const role = JSON.parse(localStorage.getItem("loginInfo"))?.user_role || "";
   const isAdmin = role === "admin";

@@ -14,7 +14,6 @@ import {
   formatTime12,
 } from "./slotConstants";
 
-// "YYYY-MM-DD" helpers in local time (avoids UTC shifts from toISOString).
 const toDateString = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
     date.getDate(),
@@ -23,11 +22,10 @@ const parseDate = (value) => {
   const [year, month, day] = value.split("-").map(Number);
   return new Date(year, month - 1, day);
 };
-// JS getDay(): 0 = Sunday ... 6 = Saturday -> MON..SUN codes
+
 const dayCode = (value) =>
   WEEKDAY_OPTIONS[(parseDate(value).getDay() + 6) % 7].value;
 
-// First available day on or after max(today, start_date), else start_date.
 const defaultDate = (slot) => {
   const today = toDateString(new Date());
   let current = parseDate(today > slot.start_date ? today : slot.start_date);
@@ -52,8 +50,6 @@ const customCardStyle = {
   background: "#e3f2fd",
 };
 
-// Sessions of a slot on a chosen day: generated ones plus custom slots
-// (like sam_crm's "Customise day" view). canEdit shows the add custom slot form.
 const SlotDayView = ({ slot, canEdit = false }) => {
   const [date, setDate] = useState(() => defaultDate(slot));
   const [sessions, setSessions] = useState([]);
@@ -71,7 +67,6 @@ const SlotDayView = ({ slot, canEdit = false }) => {
     .map((day) => WEEKDAY_LABELS[day] || day)
     .join(", ");
 
-  // Always fetched, even on a day the slot isn't available: custom slots can sit there.
   const fetchSessions = useCallback(async () => {
     if (!date) {
       setSessions([]);
