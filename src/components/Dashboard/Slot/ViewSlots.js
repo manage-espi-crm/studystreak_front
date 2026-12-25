@@ -20,7 +20,7 @@ const ACTION_COLORS = {
   delete: { color: "#c62828", background: "#ffebee" },
 };
 
-const ActionIconButton = ({ type, title, onClick, children }) => (
+export const ActionIconButton = ({ type, title, onClick, children }) => (
   <button
     type="button"
     title={title}
@@ -250,7 +250,12 @@ const ViewSlots = ({ activeTab, isAdmin = false, readOnly = false }) => {
         onClose={() => setViewSlot(null)}
       >
         {viewSlot && (
-          <SlotDayView key={viewSlot.id} slot={viewSlot} canEdit={!readOnly} />
+          <SlotDayView
+            key={viewSlot.id}
+            slot={viewSlot}
+            canEdit={!readOnly}
+            isAdmin={isAdmin}
+          />
         )}
       </SmallModal>
 
