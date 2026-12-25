@@ -91,6 +91,7 @@ const Dashboard = () => {
       icon: <Video width={35} height={35} />,
       link: "/studentLiveClasses",
       disabled: selfStudyOnly,
+      state: { activeTab: "Regular" },
     },
     {
       name: "Tutor Support",

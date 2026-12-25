@@ -138,7 +138,9 @@ const Login = () => {
       response.data.user_role === "admin"
         ? navigate("/admin-dashboard")
         : response.data.user_role === "Tutor"
-        ? navigate("/tutor-liveClass")
+        ? navigate("/liveClass")
+        : response.data.user_role === "Faculty"
+        ? navigate("/liveClass")
         : navigate("/studentDashboard");
     },
     [dispatch, loginData.username, navigate]

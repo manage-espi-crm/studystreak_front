@@ -12,6 +12,7 @@ const DoubtSolving = ({
   solvingClassBook,
   selectedDate,
   onDataFetch,
+  onBookingChange,
 }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("Upcoming");
@@ -25,8 +26,9 @@ const DoubtSolving = ({
     setIsLoading(true);
     (async () => {
       try {
+        const category = JSON.parse(localStorage.getItem("course"))?.course_category || "";
         const response = await ajaxCall(
-          "/liveclass/studentonly/?liveClassType=One-To-One-Doubt-Solving",
+          `/liveclass/studentonly/?liveClassType=One-To-One-Doubt-Solving&category=${encodeURIComponent(category)}`,
           {
             headers: {
               Accept: "application/json",
@@ -55,8 +57,8 @@ const DoubtSolving = ({
   }, []);
 
   const doubtSolvingClasses = () => {
-    return doubtSolvingClass?.filter(({ start_time, end_time }) =>
-      filterByDateRange(start_time, end_time, selectedDate)
+    return doubtSolvingClass?.filter(({ start_time, end_time, class_dates }) =>
+      filterByDateRange(start_time, end_time, selectedDate, class_dates)
     );
   };
 
@@ -84,6 +86,7 @@ const DoubtSolving = ({
         >
           <div className="row">
             <UpcomingClass
+              onBookingChange={onBookingChange}
               isLoading={isLoading}
               classes={oneToOneDoubtSolvingClasses}
               message="No Upcoming One To One Doubt Solving Classes Available !!, Please Schedule Your Classes"
@@ -97,6 +100,10 @@ const DoubtSolving = ({
         >
           <div className="row">
             <ClassList
+              onBookingChange={() => {
+                onBookingChange();
+                setActiveTab("Upcoming");
+              }}
               count={count}
               isLoading={isLoading}
               classes={oToclasses}

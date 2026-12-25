@@ -1,13 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { CassetteTape, LogOut } from "lucide-react";
+import { CassetteTape, ClipboardCheck, LogOut } from "lucide-react";
 import { useCheckAuth } from "../../../../hooks/useCheckAuth";
 
 const menuList = [
   {
     name: "Live Class",
     icon: <CassetteTape />,
-    link: "/tutor-liveClass",
+    link: "/liveClass",
+  },
+  {
+    name: "Live Class Report",
+    icon: <ClipboardCheck />,
+    link: "/live-class-report",
   },
   {
     name: "Logout",
@@ -17,6 +22,7 @@ const menuList = [
 ];
 
 const DTSideBar = () => {
+  const role = JSON.parse(localStorage.getItem("loginInfo"))?.user_role || "";
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
   const [showMobileNavBtn, setShowMobileNavBtn] = useState(true);
   const location = useLocation().pathname;
@@ -49,7 +55,7 @@ const DTSideBar = () => {
     >
       <div className="dashboard__inner sticky-top">
         <div className="dashboard__nav__title">
-          <h6>Welcome, Tutor</h6>
+          <h6>Welcome, {role}</h6>
           {showMobileNavBtn && (
             <button
               className="mobile-aside-button"

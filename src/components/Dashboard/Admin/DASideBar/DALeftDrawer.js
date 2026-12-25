@@ -20,7 +20,9 @@ import {
   Bell,
   BookCopy,
   BookOpenCheck,
+  CalendarClock,
   CassetteTape,
+  ClipboardCheck,
   Dices,
   EthernetPort,
   GraduationCap,
@@ -32,7 +34,6 @@ import {
   Scroll,
   Settings,
   Tags,
-  TicketsPlane,
   User,
   Users,
   WalletCards,
@@ -114,11 +115,6 @@ const menuList = [
     link: "/admin-student",
   },
   {
-    name: "Live Class Report",
-    icon: <TicketsPlane />,
-    link: "/admin-live-class-report",
-  },
-  {
     name: "Package",
     icon: <Package />,
     link: "/admin-package",
@@ -137,6 +133,16 @@ const menuList = [
     name: "Live Class",
     icon: <CassetteTape />,
     link: "/admin-liveClass",
+  },
+  {
+    name: "Live Class Report",
+    icon: <ClipboardCheck />,
+    link: "/admin-live-class-report",
+  },
+  {
+    name: "Manage Slots",
+    icon: <CalendarClock />,
+    link: "/admin-slots",
   },
   {
     name: "Batch",

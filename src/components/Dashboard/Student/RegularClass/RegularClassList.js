@@ -1,136 +1,98 @@
 import React from "react";
 import moment from "moment";
-import { toast } from "react-toastify";
 import Table from "../../../UI/Table";
 import Loading from "../../../UI/Loading";
-import ajaxCall from "../../../../helpers/ajaxCall";
+import { Video } from "lucide-react";
+import ActionIconButton from "../Classes/ActionIconButton";
+import { joinLiveClass } from "../Classes/joinLiveClass";
+import { AttendanceStatus, attendanceStatus } from "../Classes/attendanceStatus";
 
-const RegularClassList = ({ isLoading, regularClass }) => {
-  const studentId = JSON.parse(localStorage.getItem("StudentID"));
+const textCell = (params) => {
+  const text = params.valueFormatted || params.value || "-";
+  return (
+    <div className="text-truncate" title={text}>
+      {text}
+    </div>
+  );
+};
 
-  const joinNow = (url) => {
-    window.open(url, "__blank");
-  };
+const RegularClassList = ({ isLoading, regularClass, selectedDate }) => {
+  const isPast = moment(selectedDate).isBefore(moment(), "day");
 
   const handleJoinNow = (params) => {
     const { join_url, id } = params.data;
     return (
-      <button
-        className="take-test"
-        onClick={() => {
-          joinNow(join_url);
-          gamificationSubmit(id);
-          studentJoinNow(id);
-        }}
-      >
-        Join Now
-      </button>
+      <div className="d-flex align-items-center h-100">
+        <ActionIconButton
+          type="join"
+          title={isPast ? "Class has ended" : "Join class on Zoom"}
+          onClick={() => joinLiveClass(id, join_url)}
+          disabled={isPast}
+        >
+          <Video size={16} fill="currentColor" />
+        </ActionIconButton>
+      </div>
     );
-  };
-
-  const gamificationSubmit = async (classID) => {
-    const data = {
-      model: "Live Class",
-      object_id: classID,
-    };
-    try {
-      const response = await ajaxCall(
-        "/gamification/points/",
-        {
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${
-              JSON.parse(localStorage.getItem("loginInfo"))?.accessToken
-            }`,
-          },
-          method: "POST",
-          body: JSON.stringify(data),
-        },
-        8000
-      );
-      if (response.status === 201) {
-        toast.success("Points Updated Successfully");
-      } else {
-        console.log("error");
-      }
-    } catch (error) {
-      console.log("error", error);
-    }
-  };
-
-  const studentJoinNow = async (classID) => {
-    const data = JSON.stringify({
-      live_class_id: classID,
-      student_id: studentId,
-    });
-    try {
-      const response = await ajaxCall(
-        "/students-join-live-class/",
-        {
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${
-              JSON.parse(localStorage.getItem("loginInfo"))?.accessToken
-            }`,
-          },
-          method: "POST",
-          body: data,
-        },
-        8000
-      );
-      if (response.status === 200) {
-        toast.success("Join Successfully");
-      } else {
-        console.log("error");
-      }
-    } catch (error) {
-      console.log("error", error);
-    }
   };
 
   const columns = [
     {
+      headerName: "No.",
+      colId: "no",
+      cellRenderer: (params) => params.rowIndex + 1,
+      flex: 0,
+      width: 75,
+      minWidth: 75,
+    },
+    {
       headerName: "Join Now",
+      colId: "join_now",
       cellRenderer: handleJoinNow,
-      width: 190,
-    },
-    { headerName: "Meeting Title", field: "meeting_title" },
-    { headerName: "Description", field: "meeting_description" },
-    {
-      headerName: "Start Date",
-      field: "start_date",
-      cellRenderer: (params) => moment(params.data.start_time).format("lll"),
-    },
-    {
-      headerName: "End Date",
-      field: "end_date",
-      cellRenderer: (params) => moment(params.data.end_time).format("lll"),
-    },
-    {
-      headerName: "Batch Name",
-      field: "select_batch",
-      cellRenderer: (params) => (
-        <div>
-          {params.data.select_batch
-            ?.map((item) => item.batch_name)
-            .join(", ") || "-"}
-        </div>
-      ),
+      flex: 0,
+      width: 110,
+      minWidth: 110,
     },
     {
       headerName: "Course Name",
-      field: "select_course",
-      cellRenderer: (params) => (
-        <div>
-          {params.data.select_course
-            ?.map((item) => item.Course_Title)
-            .join(", ") || "-"}
-        </div>
-      ),
+      field: "course_names",
+      cellRenderer: textCell,
     },
-  ];
+    {
+      headerName: "Batch Name",
+      colId: "batch_name",
+      valueGetter: (params) =>
+        params.data.select_batch?.map((item) => item.batch_name).join(", "),
+      cellRenderer: textCell,
+    },
+    {
+      headerName: "Start DateTime",
+      field: "start_date",
+      valueFormatter: (params) => moment(params.data.start_time).format("lll"),
+      cellRenderer: textCell,
+      flex: 0,
+      width: 200,
+      minWidth: 200,
+    },
+    {
+      headerName: "End DateTime",
+      field: "end_date",
+      valueFormatter: (params) => moment(params.data.end_time).format("lll"),
+      cellRenderer: textCell,
+      flex: 0,
+      width: 200,
+      minWidth: 200,
+    },
+    {
+      headerName: "Status",
+      colId: "status",
+      cellRenderer: (params) => (
+        <AttendanceStatus status={attendanceStatus(params.data, selectedDate)} />
+      ),
+      flex: 0,
+      width: 130,
+      minWidth: 130,
+    },
+  ].map((column) => ({ flex: 1, minWidth: 160, ...column }));
 
   return (
     <>

@@ -11,8 +11,9 @@ const RegularClass = ({ selectedDate, onDataFetch }) => {
     setIsLoading(true);
     (async () => {
       try {
+        const category = JSON.parse(localStorage.getItem("course"))?.course_category || "";
         const response = await ajaxCall(
-          "/liveclass/studentonly/?liveClassType=Regular Class",
+          `/liveclass/studentonly/?liveClassType=Regular Class&category=${encodeURIComponent(category)}`,
           {
             headers: {
               Accept: "application/json",
@@ -41,13 +42,17 @@ const RegularClass = ({ selectedDate, onDataFetch }) => {
   }, []);
 
   const regularClasses = () => {
-    return regularClass.filter(({ start_time, end_time }) =>
-      filterByDateRange(start_time, end_time, selectedDate)
+    return regularClass.filter(({ start_time, end_time, class_dates }) =>
+      filterByDateRange(start_time, end_time, selectedDate, class_dates)
     );
   };
 
   return (
-    <RegularClassList isLoading={isLoading} regularClass={regularClasses()} />
+    <RegularClassList
+      isLoading={isLoading}
+      regularClass={regularClasses()}
+      selectedDate={selectedDate}
+    />
   );
 };
 

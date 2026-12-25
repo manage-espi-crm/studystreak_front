@@ -14,33 +14,22 @@ import BuyCourse from "../BuyCourse/BuyCourse";
 
 const RecordedClasses = () => {
   const { packageCount } = useLocation().state || {};
-  const category = JSON.parse(localStorage.getItem("course"))?.course_category;
-
-  const liveClasses =
-    category === "IELTS"
-      ? [
-          { name: "Regular", value: "Regular Class" },
-          { name: "Speaking Practice", value: "Speaking-Practice" },
-          { name: "Group Doubt", value: "Group Doubt Solving" },
-          { name: "One To One Doubt", value: "One-To-One-Doubt-Solving" },
-          { name: "Tutor Support", value: "Tutor Support" },
-          { name: "Webinar", value: "Webinar" },
-          { name: "Counselling", value: "Counselling" },
-        ]
-      : [
-          { name: "Regular", value: "Regular Class" },
-          { name: "Group Doubt", value: "Group Doubt Solving" },
-          { name: "One To One Doubt", value: "One-To-One-Doubt-Solving" },
-          { name: "Tutor Support", value: "Tutor Support" },
-          { name: "Webinar", value: "Webinar" },
-          { name: "Counselling", value: "Counselling" },
-        ];
+  const liveClasses = [
+    { name: "All", value: "" },
+    { name: "Regular", value: "Regular Class" },
+    { name: "Speaking Practice", value: "Speaking-Practice" },
+    { name: "Group Doubt", value: "Group-Doubt Solving" },
+    { name: "One To One Doubt", value: "One-To-One-Doubt-Solving" },
+    { name: "Tutor Support", value: "Tutor Support" },
+    { name: "Webinar", value: "Webinar" },
+    { name: "Counselling", value: "Counselling" },
+  ];
 
   const [isLoading, setIsLoading] = useState(false);
   const [recordClass, setRecordClass] = useState([]);
   const [error, setError] = useState(null);
 
-  const [activeTab, setActiveTab] = useState("Regular Class");
+  const [activeTab, setActiveTab] = useState("");
   const [selectedDate, setSelectedDate] = useState(new Date());
 
   const [regularClassData, setRegularClassData] = useState([]);
@@ -50,6 +39,7 @@ const RecordedClasses = () => {
   const [tutorSupportData, setTutorSupportData] = useState([]);
   const [webinarData, setWebinarData] = useState([]);
   const [counsellingData, setCounsellingData] = useState([]);
+  const [allClassData, setAllClassData] = useState([]);
   const [highlightedRanges, setHighlightedRanges] = useState([]);
   const [copiedPassword, setCopiedPassword] = useState(null);
 
@@ -81,7 +71,7 @@ const RecordedClasses = () => {
         case "Speaking-Practice":
           data = speakingPracticeData;
           break;
-        case "Group Doubt Solving":
+        case "Group-Doubt Solving":
           data = groupDoubtSolvingData;
           break;
         case "One-To-One-Doubt-Solving":
@@ -95,6 +85,9 @@ const RecordedClasses = () => {
           break;
         case "Counselling":
           data = counsellingData;
+          break;
+        case "":
+          data = allClassData;
           break;
         default:
           data = [];
@@ -120,6 +113,7 @@ const RecordedClasses = () => {
     webinarData,
     counsellingData,
     speakingPracticeData,
+    allClassData,
   ]);
 
   const handleDataFetch = useCallback(
@@ -131,7 +125,7 @@ const RecordedClasses = () => {
         case "Speaking-Practice":
           setSpeakingPracticeData(data);
           break;
-        case "Group Doubt Solving":
+        case "Group-Doubt Solving":
           setGroupDoubtSolvingData(data);
           break;
         case "One-To-One-Doubt-Solving":
@@ -146,6 +140,9 @@ const RecordedClasses = () => {
         case "Counselling":
           setCounsellingData(data);
           break;
+        case "":
+          setAllClassData(data);
+          break;
         default:
           break;
       }
@@ -158,8 +155,9 @@ const RecordedClasses = () => {
       setIsLoading(true);
       setError(null);
       try {
+        const category = JSON.parse(localStorage.getItem("course"))?.course_category || "";
         const response = await ajaxCall(
-          `/liveclass/recording/?class_type=${activeTab}`,
+          `/liveclass/recording/?class_type=${activeTab}&category=${encodeURIComponent(category)}`,
           {
             headers: {
               Accept: "application/json",
@@ -205,6 +203,7 @@ const RecordedClasses = () => {
     const baseData = {
       no: `${index + 1}.`,
       title: item.meeting_title,
+      class_type: liveClasses.find((type) => type.value === item.live_class_type)?.name || item.live_class_type,
     };
 
     if (!item.recordings || !Array.isArray(item.recordings)) {
@@ -230,6 +229,7 @@ const RecordedClasses = () => {
   const columns = [
     {
       headerName: "View",
+      colId: "view",
       cellRenderer: (params) => (
         <button
           className="take-test"
@@ -239,13 +239,14 @@ const RecordedClasses = () => {
         </button>
       ),
     },
-    { headerName: "Title", field: "title", width: 250 },
-    { headerName: "Start Date & Time", field: "start_time", width: 250 },
-    { headerName: "End Date & Time", field: "end_time", width: 250 },
+    { headerName: "Class Type", field: "class_type", hide: activeTab !== "" },
+    { headerName: "Title", field: "title", minWidth: 250 },
+    { headerName: "Start Date & Time", field: "start_time", minWidth: 250 },
+    { headerName: "End Date & Time", field: "end_time", minWidth: 250 },
     {
       headerName: "Password",
       field: "password",
-      width: 220,
+      minWidth: 220,
       cellRenderer: (params) => (
         <span className="d-flex align-items-center gap-2">
           {params.data.password}
@@ -269,7 +270,9 @@ const RecordedClasses = () => {
         </span>
       ),
     },
-  ];
+  ].map((column) => (column.width ? column : { flex: 1, minWidth: 150, ...column }));
+
+  const titleRowStyle = { minHeight: "95px" };
 
   return (
     <div className="body__wrapper">
@@ -279,66 +282,77 @@ const RecordedClasses = () => {
             <div className="container-fluid full__width__padding">
               <div className="row">
                 <DSSidebar />
-                {packageCount !== 0 && (
-                  <div className="col-lg-auto col-md-12 ">
-                    <div className="dashboard__section__title gap-2 flex-column flex-md-row align-items-start align-items-md-center">
-                      <h4 className="flex-fill">Select Date</h4>
-                    </div>
-                    <div className="d-flex justify-content-center">
-                      <DateRange
-                        inline
-                        type="Recorded Classes"
-                        selectedDate={selectedDate}
-                        onChange={handleDateChange}
-                        highlightedRanges={highlightedRanges}
-                      />
-                    </div>
-                    <StatusBox />
-                  </div>
-                )}
                 <div className="col">
                   <div className="dashboard__content__wraper common-background-color-across-app">
-                    <div className="dashboard__section__title gap-2 flex-column flex-md-row align-items-start align-items-md-center">
-                      <h4 className="flex-fill">Recorded Classes</h4>
-                      {packageCount !== 0 && (
-                        <div className="d-flex gap-2 flex-column flex-sm-row align-items-start align-items-md-center">
-                          <div className="dashboard__form__wraper">
-                            <div className="dashboard__form__input">
-                              <label>Select Recorded Class</label>
-                              <select
-                                className="form-select"
-                                aria-label="Default select example"
-                                onChange={(e) => setActiveTab(e.target.value)}
-                                value={activeTab}
-                              >
-                                {liveClasses.map((item) => (
-                                  <option key={item.value} value={item.value}>
-                                    {item.name}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
                     <div className="row">
-                      {packageCount === 0 ? (
-                        <BuyCourse message="No Recorded Classes Available, Please Buy a Course !!" />
-                      ) : isLoading ? (
-                        <Loading />
-                      ) : error ? (
-                        <div className="alert alert-danger text-center" role="alert">
-                          <h5>{error}</h5>
-                          <p className="mb-0">Please check the browser console for more details.</p>
+                      {packageCount !== 0 && (
+                        <div className="col-lg-auto col-md-12 ">
+                          <div
+                            className="dashboard__section__title gap-2 flex-column flex-md-row align-items-start align-items-md-end"
+                            style={titleRowStyle}
+                          >
+                            <h4 className="flex-fill">Select Date</h4>
+                          </div>
+                          <div className="d-flex justify-content-center">
+                            <DateRange
+                              inline
+                              type="Recorded Classes"
+                              selectedDate={selectedDate}
+                              onChange={handleDateChange}
+                              highlightedRanges={highlightedRanges}
+                            />
+                          </div>
+                          <StatusBox />
                         </div>
-                      ) : recordClasses.length > 0 ? (
-                        <Table rowData={recordClasses} columnDefs={columns} />
-                      ) : (
-                        <h5 className="text-center text-danger">
-                          No Recorded Classes Available !!
-                        </h5>
                       )}
+                      <div className="col">
+                        <div
+                          className="dashboard__section__title gap-2 flex-column flex-md-row align-items-start align-items-md-end"
+                          style={titleRowStyle}
+                        >
+                          <h4 className="flex-fill">Recorded Classes</h4>
+                          {packageCount !== 0 && (
+                            <div className="d-flex gap-2 flex-column flex-sm-row align-items-start align-items-md-center">
+                              <div className="dashboard__form__wraper">
+                                <div className="dashboard__form__input">
+                                  <label>Select Recorded Class</label>
+                                  <select
+                                    className="form-select"
+                                    style={{ width: "auto" }}
+                                    aria-label="Default select example"
+                                    onChange={(e) => setActiveTab(e.target.value)}
+                                    value={activeTab}
+                                  >
+                                    {liveClasses.map((item) => (
+                                      <option key={item.value} value={item.value}>
+                                        {item.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        <div className="row">
+                          {packageCount === 0 ? (
+                            <BuyCourse message="No Recorded Classes Available, Please Buy a Course !!" />
+                          ) : isLoading ? (
+                            <Loading />
+                          ) : error ? (
+                            <div className="alert alert-danger text-center" role="alert">
+                              <h5>{error}</h5>
+                              <p className="mb-0">Please check the browser console for more details.</p>
+                            </div>
+                          ) : recordClasses.length > 0 ? (
+                            <Table rowData={recordClasses} columnDefs={columns} />
+                          ) : (
+                            <h5 className="text-center text-danger">
+                              No Recorded Classes Available !!
+                            </h5>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -3,7 +3,7 @@ import { AgGridReact } from "ag-grid-react";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-quartz.css";
 
-const Table = ({ rowData, columnDefs }) => {
+const Table = ({ rowData, columnDefs, getRowId }) => {
   const paginationPageSizeSelector = useMemo(() => {
     return [10, 20, 30];
   }, []);
@@ -11,6 +11,7 @@ const Table = ({ rowData, columnDefs }) => {
   const gridOptions = {
     rowData,
     columnDefs,
+    getRowId,
     pagination: true,
     paginationPageSize: 10,
     paginationPageSizeSelector: paginationPageSizeSelector,

@@ -15,13 +15,18 @@ import {
 import MuiDrawer from "@mui/material/Drawer";
 import MuiAppBar from "@mui/material/AppBar";
 import NavBar from "../../../NavBar/NavBar";
-import { CassetteTape, LogOut } from "lucide-react";
+import { CassetteTape, ClipboardCheck, LogOut } from "lucide-react";
 
 const menuList = [
   {
     name: "Live Class",
     icon: <CassetteTape />,
-    link: "/tutor-liveClass",
+    link: "/liveClass",
+  },
+  {
+    name: "Live Class Report",
+    icon: <ClipboardCheck />,
+    link: "/live-class-report",
   },
   {
     name: "Logout",
@@ -30,7 +35,7 @@ const menuList = [
   },
 ];
 
-const drawerWidth = 200;
+const drawerWidth = 210;
 
 const openedMixin = (theme) => ({
   width: drawerWidth,

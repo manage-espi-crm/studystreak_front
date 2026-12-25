@@ -122,7 +122,9 @@ const Layout = () => {
                       role === "admin"
                         ? "/admin-dashboard"
                         : role === "Tutor"
-                        ? "/tutor-liveClass"
+                        ? "/liveClass"
+                        : role === "Faculty"
+                        ? "/liveClass"
                         : "/studentDashboard"
                     }
                     className="flex items-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-xl hover:text-white hover:bg-primary-700 transition-all duration-300 text-sm font-medium"
@@ -184,7 +186,9 @@ const Layout = () => {
                         role === "admin"
                           ? "/admin-dashboard"
                           : role === "Tutor"
-                          ? "/tutor-liveClass"
+                          ? "/liveClass"
+                          : role === "Faculty"
+                          ? "/liveClass"
                           : "/studentDashboard"
                       }
                       className="flex items-center justify-center gap-2 bg-primary-600 text-white mt-2 px-4 py-2 rounded-xl hover:bg-primary-700 transition-all duration-300"

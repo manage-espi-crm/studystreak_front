@@ -192,7 +192,7 @@ const options = [
 const endpoints = {
   Lesson: "/lesson-get/",
   "Flash Card": "/gamification/flashcard/",
-  "Live Class": "/liveclass_list_view/",
+  "Live Class": "/liveclass_list/",
   "Exam Block": "/exam/blocks/",
   "Full Length Test": "/ct/flts/",
   "Practice Test": "/moduleListView/",
