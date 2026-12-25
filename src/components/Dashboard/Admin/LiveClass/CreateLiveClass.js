@@ -166,6 +166,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
   const isPublicCounselling =
     createLiveClassData.liveclasstype === 5 && createLiveClassData.is_public;
   const batchOptional = isMasterOrDemo || isPublicCounselling;
+  const canBePublic = isMasterOrDemo || createLiveClassData.liveclasstype === 5;
 
   const hasRegistrationLimit =
     createLiveClassData.liveclasstype >= 2 &&
@@ -627,7 +628,11 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
                   onChange={(val) => {
                     dispatchCreateLiveClass({
                       type: "reset",
-                      payload: { ...initialLiveClassData, liveclasstype: val },
+                      payload: {
+                        ...initialLiveClassData,
+                        liveclasstype: val,
+                        is_public: val === 8 || val === 9,
+                      },
                     });
                     setAttachmentDoc(false);
                     setFormStatus(initialSubmit);
@@ -871,6 +876,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
                   <input
                     type="checkbox"
                     checked={createLiveClassData.is_public}
+                    disabled={!canBePublic}
                     onChange={(e) => {
                       dispatchCreateLiveClass({
                         type: "is_public",
