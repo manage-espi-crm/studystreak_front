@@ -194,7 +194,11 @@ const UpcomingClass = ({
       {isLoading ? (
         <Loading />
       ) : classes.length > 0 ? (
-        <Table rowData={classes} columnDefs={columns} />
+        <Table
+          rowData={classes}
+          columnDefs={columns}
+          getRowId={(params) => String(params.data.id)}
+        />
       ) : (
         <h5 className="text-center text-danger">{message}</h5>
       )}

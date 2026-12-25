@@ -169,7 +169,11 @@ const ClassList = ({
   return isLoading ? (
     <Loading />
   ) : bookableClasses.length > 0 ? (
-    <Table rowData={bookableClasses} columnDefs={columns} />
+    <Table
+      rowData={bookableClasses}
+      columnDefs={columns}
+      getRowId={(params) => String(params.data.id)}
+    />
   ) : (
     <h5 className="text-center text-danger">{message}</h5>
   );
