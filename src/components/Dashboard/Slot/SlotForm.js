@@ -356,7 +356,7 @@ const SlotForm = ({slot, setActiveTab, onSaved, onClose, isAdmin = false, isActi
           {slotHolidays.length > 0 && (
             <div className="col-12 mb-3">
               <small class="text-muted">
-                No sessions on holidays:{" "}
+                No slots on holidays:{" "}
                 {slotHolidays
                   .map((holiday) => `${holiday.name} (${formatDate(holiday.date)})`)
                   .join(", ")}
