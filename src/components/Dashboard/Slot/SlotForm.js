@@ -5,12 +5,15 @@ import { Spinner } from "react-bootstrap";
 import { Trash2 } from "lucide-react";
 import ajaxCall from "../../../helpers/ajaxCall";
 import SingleSelection from "../../UI/SingleSelect";
+import HolidayDatePicker from "./HolidayDatePicker";
+import useHolidays from "./useHolidays";
 import {
   GAP_OPTIONS,
   LENGTH_OPTIONS,
   WEEKDAY_OPTIONS,
   authHeaders,
   formatApiErrors,
+  formatDate,
   initialSlotData,
   validateSlot,
 } from "./slotConstants";
@@ -115,7 +118,7 @@ const toFormData = (slot) => ({
   is_active: slot.is_active ?? true,
 });
 
-const SlotForm = ({ slot, setActiveTab, onSaved, onClose, isAdmin = false }) => {
+const SlotForm = ({slot, setActiveTab, onSaved, onClose, isAdmin = false, isActive = true, }) => {
   const isEdit = Boolean(slot?.id);
   const [slotData, dispatchSlot] = useReducer(
     reducerSlot,
@@ -123,6 +126,15 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose, isAdmin = false }) => 
   );
   const [formStatus, setFormStatus] = useState(initialSubmit);
   const authData = useSelector((state) => state.authStore);
+  const { holidays } = useHolidays(isAdmin && isActive);
+  const slotHolidays =
+    slotData.start_date && slotData.end_date
+      ? holidays.filter(
+          (holiday) =>
+            holiday.date >= slotData.start_date &&
+            holiday.date <= slotData.end_date,
+        )
+      : [];
   const topColumnClass = isAdmin ? "col-xl-3 col-lg-3 col-md-3" : "col-xl-6 col-lg-6 col-md-6";
 
   const lengthOptions = LENGTH_OPTIONS.includes(Number(slotData.length))
@@ -277,15 +289,16 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose, isAdmin = false }) => 
           <div className="col-xl-3 col-lg-3 col-md-3 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
-                <label>
+                <label htmlFor="slot-start-date">
                   Start Date <RequiredMark />
                 </label>
-                <input
-                  type="date"
+                <HolidayDatePicker
+                  id="slot-start-date"
                   value={slotData.start_date}
-                  onChange={(e) =>
-                    dispatchSlot({ type: "start_date", value: e.target.value })
+                  onChange={(value) =>
+                    dispatchSlot({ type: "start_date", value })
                   }
+                  holidays={holidays}
                 />
               </div>
             </div>
@@ -293,16 +306,17 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose, isAdmin = false }) => 
           <div className="col-xl-3 col-lg-3 col-md-3 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
-                <label>
+                <label htmlFor="slot-end-date">
                   End Date <RequiredMark />
                 </label>
-                <input
-                  type="date"
+                <HolidayDatePicker
+                  id="slot-end-date"
                   min={slotData.start_date || undefined}
                   value={slotData.end_date}
-                  onChange={(e) =>
-                    dispatchSlot({ type: "end_date", value: e.target.value })
+                  onChange={(value) =>
+                    dispatchSlot({ type: "end_date", value })
                   }
+                  holidays={holidays}
                 />
               </div>
             </div>
@@ -339,6 +353,16 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose, isAdmin = false }) => 
               </div>
             </div>
           </div>
+          {slotHolidays.length > 0 && (
+            <div className="col-12 mb-3">
+              <small class="text-muted">
+                No sessions on holidays:{" "}
+                {slotHolidays
+                  .map((holiday) => `${holiday.name} (${formatDate(holiday.date)})`)
+                  .join(", ")}
+              </small>
+            </div>
+          )}
           <div className="col-xl-4 col-lg-4 col-md-4 col-12">
             <div className="dashboard__form__wraper">
               <div className="dashboard__form__input">
