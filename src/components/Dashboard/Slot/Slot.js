@@ -4,8 +4,13 @@ import DTSideBar from "../Tutor/DTSideBar/DTSideBar";
 import Tab from "../../UI/Tab";
 import SlotForm from "./SlotForm";
 import ViewSlots from "./ViewSlots";
+import Holidays from "./Holidays";
 
-const tabs = [{ name: "View Slots" }, { name: "Create Slot" }];
+const tabs = [
+  { name: "View Slots" },
+  { name: "Create Slot" },
+  { name: "Manage Holidays" },
+];
 
 const Slot = () => {
   const role = JSON.parse(localStorage.getItem("loginInfo"))?.user_role || "";
@@ -55,9 +60,18 @@ const Slot = () => {
                           }`}
                         >
                           <div className="row">
-                            <SlotForm setActiveTab={setActiveTab} isAdmin={isAdmin} />
+                            <SlotForm
+                              setActiveTab={setActiveTab}
+                              isAdmin={isAdmin}
+                              isActive={activeTab === "Create Slot"}
+                            />
                           </div>
                         </div>
+                        {activeTab === "Manage Holidays" && (
+                          <div className="tab-pane fade show active">
+                            <Holidays />
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

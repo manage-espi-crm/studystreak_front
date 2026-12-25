@@ -282,7 +282,6 @@ const App = () => {
 
           <Route element={<TutorNavBarRoute isProtected={true} />}>
             <Route path="/liveClass" Component={withBootstrap(TLiveClass)} />
-            <Route path="/slots" Component={withBootstrap(Slot)} />
             <Route
               path="/live-class-report"
               Component={withBootstrap(LiveClassReport)}
