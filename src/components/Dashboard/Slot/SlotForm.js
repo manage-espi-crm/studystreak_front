@@ -100,7 +100,6 @@ const reducerSlot = (state, action) => {
   }
 };
 
-// API row -> form values (live_class_type comes back as {id, name})
 const toFormData = (slot) => ({
   assigned_user: slot.assigned_user?.id ?? "",
   title: slot.title || "",
@@ -116,8 +115,6 @@ const toFormData = (slot) => ({
   is_active: slot.is_active ?? true,
 });
 
-// Create (no `slot`) or edit (`slot` = row from /api/slots/) a teacher's slot.
-// isAdmin: the admin picks the Faculty/Tutor user the slot is assigned to.
 const SlotForm = ({ slot, setActiveTab, onSaved, onClose, isAdmin = false }) => {
   const isEdit = Boolean(slot?.id);
   const [slotData, dispatchSlot] = useReducer(
@@ -126,10 +123,7 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose, isAdmin = false }) => 
   );
   const [formStatus, setFormStatus] = useState(initialSubmit);
   const authData = useSelector((state) => state.authStore);
-  // Admin form has three fields in the first row (Assign To, Title, Live Class Type).
-  const topColumnClass = isAdmin
-    ? "col-xl-3 col-lg-3 col-md-3"
-    : "col-xl-6 col-lg-6 col-md-6";
+  const topColumnClass = isAdmin ? "col-xl-3 col-lg-3 col-md-3" : "col-xl-6 col-lg-6 col-md-6";
 
   const lengthOptions = LENGTH_OPTIONS.includes(Number(slotData.length))
     ? LENGTH_OPTIONS
@@ -186,7 +180,6 @@ const SlotForm = ({ slot, setActiveTab, onSaved, onClose, isAdmin = false }) => 
     const { assigned_user, ...rest } = slotData;
     const payload = {
       ...rest,
-      // Faculty/Tutor slots are always their own; only the admin sends the assignee.
       ...(isAdmin ? { assigned_user } : {}),
       title: slotData.title.trim(),
       length: Number(slotData.length),

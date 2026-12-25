@@ -137,6 +137,7 @@ const ClassList = ({
     },
     {
       headerName: "Batch Name",
+      colId: "batch_name",
       valueGetter: (params) =>
         params.data.select_batch?.map((item) => item.batch_name).join(", "),
       cellRenderer: textCell,
@@ -168,7 +169,11 @@ const ClassList = ({
   return isLoading ? (
     <Loading />
   ) : bookableClasses.length > 0 ? (
-    <Table rowData={bookableClasses} columnDefs={columns} />
+    <Table
+      rowData={bookableClasses}
+      columnDefs={columns}
+      getRowId={(params) => String(params.data.id)}
+    />
   ) : (
     <h5 className="text-center text-danger">{message}</h5>
   );

@@ -6,7 +6,6 @@ import * as XLSX from "xlsx";
 import ajaxCall from "../../../helpers/ajaxCall";
 import Loading from "../../UI/Loading";
 import Table from "../../UI/Table";
-import SmallModal from "../../UI/Modal";
 import { AttendanceStatus } from "../Student/Classes/attendanceStatus";
 import DASideBar from "../Admin/DASideBar/DASideBar";
 import DTSideBar from "../Tutor/DTSideBar/DTSideBar";
@@ -81,43 +80,13 @@ const textCell = (params) => {
   );
 };
 
-const attachmentsColumns = [
-  {
-    headerName: "No.",
-    field: "no",
-    filter: true,
-    cellRenderer: (params) => params.rowIndex + 1,
-    width: 110,
-  },
-  {
-    headerName: "Description",
-    field: "file_name",
-    filter: true,
-    width: 450,
-  },
-  {
-    headerName: "Download",
-    field: "attachment",
-    filter: true,
-    width: 200,
-    cellRenderer: (params) => {
-      return params.value !== null ? (
-        <button className="take-test" onClick={() => window.open(params.value)}>
-          <i className="icofont-download" /> Download
-        </button>
-      ) : (
-        "-"
-      );
-    },
-  },
-];
-
-const textColumn = (headerName, field, width) => ({
+const textColumn = (headerName, field, width, hide = false) => ({
   headerName,
   field,
   filter: true,
   cellRenderer: textCell,
   width,
+  hide,
 });
 
 const columns = [
@@ -129,28 +98,29 @@ const columns = [
   },
   textColumn("Student Name", "student_name", 170),
   textColumn("Email", "email", 220),
-  textColumn("Phone No.", "phone_no", 140),
+  textColumn("Phone No.", "phone_no", 140, true),
   textColumn("Live Class", "live_class", 200),
+  textColumn("Course & Batch", "course_batch", 240),
+  textColumn("Course", "course_names", 190, true),
   textColumn("Class Type", "class_type", 170),
-  textColumn("Class Date", "class_date", 130),
-  textColumn("Session Time", "session_time", 180),
+  textColumn("Batch", "batch_names", 170, true),
+  textColumn("Package", "package_names", 190, true),
+  textColumn("Class Date & Time", "class_date_time", 260),
   textColumn("Tutor / Faculty", "tutor", 180),
-  textColumn("Batch", "batch_names", 170),
-  textColumn("Course", "course_names", 190),
-  textColumn("Package", "package_names", 190),
-  {
-    headerName: "Status",
-    field: "status",
-    filter: true,
-    cellRenderer: StatusCell,
-    width: 220,
-  },
-  textColumn("Booked At", "booked_at", 180),
-  textColumn("Cancelled At", "cancelled_at", 180),
-  textColumn("Joined At", "join_time", 140),
-  textColumn("Left At", "leave_time", 140),
-  textColumn("Duration", "duration", 140),
+  textColumn("Booked At", "booked_at", 180, true),
+  textColumn("Cancelled At", "cancelled_at", 180, true),
+  textColumn("Joined At", "joined_at", 180, true),
+  textColumn("Left At", "left_at", 180, true),
+  textColumn("Duration", "duration", 140, true),
 ];
+
+const statusColumn = {
+  headerName: "Status",
+  field: "status",
+  filter: true,
+  cellRenderer: StatusCell,
+  width: 220,
+};
 
 const LiveClassReport = () => {
   const role = JSON.parse(localStorage.getItem("loginInfo"))?.user_role || "";
@@ -161,8 +131,6 @@ const LiveClassReport = () => {
   const [rows, setRows] = useState([]);
   const [tutors, setTutors] = useState([]);
   const [student, setStudent] = useState("");
-  const [openAttachments, setOpenAttachments] = useState(false);
-  const [attachments, setAttachments] = useState([]);
   const [filters, setFilters] = useState({
     liveClassType: "",
     start: moment().subtract(6, "days").format("YYYY-MM-DD"),
@@ -172,30 +140,9 @@ const LiveClassReport = () => {
 
   const authData = useSelector((state) => state.authStore);
 
-  const handleAttachment = (files) => {
-    setOpenAttachments(true);
-    setAttachments(files);
-  };
-
-  const tableColumns = [
-    ...columns,
-    {
-      headerName: "Attachments",
-      field: "attachments",
-      cellRenderer: (params) => {
-        return params.value.length > 0 ? (
-          <button
-            className="take-test"
-            onClick={() => handleAttachment(params.value)}
-          >
-            View
-          </button>
-        ) : (
-          "-"
-        );
-      },
-    },
-  ];
+  const tableColumns = [...columns, statusColumn].map((column) =>
+    column.field === "tutor" ? { ...column, hide: !isAdmin } : column
+  );
 
   useEffect(() => {
     const fetchReport = async () => {
@@ -224,10 +171,12 @@ const LiveClassReport = () => {
             phone_no: item.phone_no || "-",
             live_class: item.live_class,
             class_type: item.class_type || "-",
-            session_time: `${formatTime(item.start_time)} - ${formatTime(
-              item.end_time
-            )}`,
-            class_date: moment(item.class_date).format("DD MMM YYYY"),
+            class_date_time: `${moment(item.class_date).format(
+              "DD MMM YYYY"
+            )}, ${formatTime(item.start_time)} - ${formatTime(item.end_time)}`,
+            course_batch: item.batch_names
+              ? `${item.course_names} (${item.batch_names})`
+              : item.course_names || "-",
             // status text for column filter, badges from the flags
             status: [
               item.booked && "Booked",
@@ -239,8 +188,8 @@ const LiveClassReport = () => {
             booked: item.booked,
             cancelled: item.cancelled,
             attendance: item.status,
-            join_time: formatTime(item.join_time),
-            leave_time: formatTime(item.leave_time),
+            joined_at: formatDateTime(item.joined_at),
+            left_at: formatDateTime(item.left_at),
             duration: formatDuration(item.seconds),
             booked_at: formatDateTime(item.booked_at),
             cancelled_at: formatDateTime(item.cancelled_at),
@@ -248,7 +197,6 @@ const LiveClassReport = () => {
             batch_names: item.batch_names || "-",
             course_names: item.course_names || "-",
             package_names: item.package_names || "-",
-            attachments: item.attachments,
           }));
           setRows(data);
           if (response.data.tutors) {
@@ -294,13 +242,12 @@ const LiveClassReport = () => {
   const exportToExcel = () => {
     const exportData = filteredRows.map((row, index) => {
       const item = {};
-      columns.forEach((column) => {
-        item[column.headerName] = row[column.field];
-      });
+      tableColumns
+        .filter((column) => column.field !== "course_batch")
+        .forEach((column) => {
+          item[column.headerName] = row[column.field];
+        });
       item["No."] = index + 1;
-      item.Attachments = (row.attachments || [])
-        .map((file) => file.attachment)
-        .join(", ");
       return item;
     });
 
@@ -428,15 +375,6 @@ const LiveClassReport = () => {
           </div>
         </div>
       </div>
-      <SmallModal
-        size="lg"
-        centered
-        isOpen={openAttachments}
-        onClose={() => setOpenAttachments(false)}
-        title="Attachments"
-      >
-        <Table columnDefs={attachmentsColumns} rowData={attachments} />
-      </SmallModal>
     </div>
   );
 };

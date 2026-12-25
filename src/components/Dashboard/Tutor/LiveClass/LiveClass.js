@@ -76,23 +76,6 @@ const studentsColumns = [
     width: 75,
   },
   {
-    headerName: "Status",
-    field: "status",
-    // Booked (booking classes), plus Present / Absent after class
-    cellRenderer: (params) => {
-      if (!params.data.booked) {
-        return <AttendanceStatus status={params.value} />;
-      }
-      return (
-        <div className="d-flex gap-1 align-items-center h-100">
-          <span className="badge bg-primary">Booked</span>
-          {params.value && <AttendanceStatus status={params.value} />}
-        </div>
-      );
-    },
-    width: 150,
-  },
-  {
     headerName: "First Name",
     field: "first_name",
     filter: true,
@@ -115,6 +98,22 @@ const studentsColumns = [
     field: "phone_no",
     filter: true,
     width: 140,
+  },
+  {
+    headerName: "Status",
+    field: "status",
+    cellRenderer: (params) => {
+      if (!params.data.booked) {
+        return <AttendanceStatus status={params.value} />;
+      }
+      return (
+        <div className="d-flex gap-1 align-items-center h-100">
+          <span className="badge bg-primary">Booked</span>
+          {params.value && <AttendanceStatus status={params.value} />}
+        </div>
+      );
+    },
+    width: 150,
   },
 ];
 

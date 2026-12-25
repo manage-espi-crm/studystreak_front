@@ -31,14 +31,11 @@ export const initialSlotData = {
   is_active: true,
 };
 
-// "HH:MM" -> minutes since midnight
 const toMinutes = (time) => {
   const [hours, minutes] = time.split(":").map(Number);
   return hours * 60 + minutes;
 };
 
-// Same rules as the /api/slots/ backend, so most mistakes are caught before saving.
-// requireAssignee: admin form, where the Faculty/Tutor user must be picked.
 export const validateSlot = (slot, { requireAssignee = false } = {}) => {
   if (requireAssignee && !slot.assigned_user) return "Assign To is Required";
   if (!slot.title?.trim()) return "Title is Required";
@@ -80,7 +77,6 @@ export const validateSlot = (slot, { requireAssignee = false } = {}) => {
   return null;
 };
 
-// DRF error body ({field: [msg]} or {detail: msg}) -> one readable line
 export const formatApiErrors = (data) => {
   if (!data || typeof data !== "object") {
     return "Some Problem Occurred. Please try again.";
@@ -97,7 +93,6 @@ export const formatApiErrors = (data) => {
     .join(" | ");
 };
 
-// "13:00" -> "01:00 PM"
 export const formatTime12 = (time) => {
   if (!time) return "";
   const [hours, minutes] = time.split(":").map(Number);
@@ -106,7 +101,6 @@ export const formatTime12 = (time) => {
   return `${String(hour12).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${period}`;
 };
 
-// {start: "13:00", end: "14:00"} -> "01:00 PM - 02:00 PM"
 export const formatBreak = (item) =>
   `${formatTime12(item.start)} - ${formatTime12(item.end)}`;
 

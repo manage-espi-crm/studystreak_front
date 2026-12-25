@@ -5,6 +5,7 @@ import Table from "../../../UI/Table";
 import Loading from "../../../UI/Loading";
 import SmallModal from "../../../UI/Modal";
 import ajaxCall from "../../../../helpers/ajaxCall";
+import { Spinner } from "react-bootstrap";
 import { CalendarX, Video } from "lucide-react";
 import ActionIconButton from "./ActionIconButton";
 import { joinLiveClass } from "./joinLiveClass";
@@ -29,6 +30,7 @@ const UpcomingClass = ({
 }) => {
   const [currentTime, setCurrentTime] = useState(moment());
   const [cancelRow, setCancelRow] = useState(null);
+  const [cancellingId, setCancellingId] = useState(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -78,14 +80,15 @@ const UpcomingClass = ({
   const handleCancel = (params) => {
     const cancelMinutes = params.data.cancel_minutes;
     const canCancel = moment(params.data.start_time).diff(currentTime, "minutes") >= cancelMinutes;
+    const cancellingThis = cancellingId === params.data.id;
     return (
       <ActionIconButton
         type="cancel"
         title={canCancel ? "Cancel booking" : `Cancel allowed only up to ${cancelMinutes} minutes before class`}
         onClick={() => setCancelRow(params.data)}
-        disabled={!canCancel}
+        disabled={!canCancel || cancellingThis}
       >
-        <CalendarX size={16} />
+        {cancellingThis ? <Spinner animation="border" size="sm" /> : <CalendarX size={16} />}
       </ActionIconButton>
     );
   };
@@ -93,6 +96,7 @@ const UpcomingClass = ({
   // cancel booking
   const cancelClass = async (classID) => {
     setCancelRow(null);
+    setCancellingId(classID);
     try {
       const response = await ajaxCall(
         "/liveclass/cancel/",
@@ -117,6 +121,8 @@ const UpcomingClass = ({
       }
     } catch (error) {
       console.log("error", error);
+    } finally {
+      setCancellingId(null);
     }
   };
 
@@ -150,6 +156,7 @@ const UpcomingClass = ({
     },
     {
       headerName: "Batch Name",
+      colId: "batch_name",
       valueGetter: (params) =>
         params.data.select_batch?.map((item) => item.batch_name).join(", "),
       cellRenderer: textCell,
@@ -187,7 +194,11 @@ const UpcomingClass = ({
       {isLoading ? (
         <Loading />
       ) : classes.length > 0 ? (
-        <Table rowData={classes} columnDefs={columns} />
+        <Table
+          rowData={classes}
+          columnDefs={columns}
+          getRowId={(params) => String(params.data.id)}
+        />
       ) : (
         <h5 className="text-center text-danger">{message}</h5>
       )}
