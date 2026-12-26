@@ -5,6 +5,8 @@ import { Plus } from "lucide-react";
 import Modal from "react-bootstrap/Modal";
 import ajaxCall from "../../../helpers/ajaxCall";
 import Loading from "../../UI/Loading";
+import HolidayDatePicker from "./HolidayDatePicker";
+import useHolidays from "./useHolidays";
 import {
   WEEKDAY_OPTIONS,
   WEEKDAY_LABELS,
@@ -12,27 +14,21 @@ import {
   formatApiErrors,
   formatBreak,
   formatTime12,
+  parseDate,
+  toDateString,
 } from "./slotConstants";
-
-const toDateString = (date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(
-    date.getDate(),
-  ).padStart(2, "0")}`;
-const parseDate = (value) => {
-  const [year, month, day] = value.split("-").map(Number);
-  return new Date(year, month - 1, day);
-};
 
 const dayCode = (value) =>
   WEEKDAY_OPTIONS[(parseDate(value).getDay() + 6) % 7].value;
 
-const defaultDate = (slot) => {
+const defaultDate = (slot, holidays) => {
+  const holidayDates = holidays.map((holiday) => holiday.date);
   const today = toDateString(new Date());
   let current = parseDate(today > slot.start_date ? today : slot.start_date);
   const end = parseDate(slot.end_date);
   while (current <= end) {
     const value = toDateString(current);
-    if ((slot.available_days || []).includes(dayCode(value))) return value;
+    if ((slot.available_days || []).includes(dayCode(value)) && !holidayDates.includes(value)) return value;
     current.setDate(current.getDate() + 1);
   }
   return slot.start_date;
@@ -50,8 +46,8 @@ const customCardStyle = {
   background: "#e3f2fd",
 };
 
-const SlotDayView = ({ slot, canEdit = false }) => {
-  const [date, setDate] = useState(() => defaultDate(slot));
+const SlotDayView = ({ slot, canEdit = false, isAdmin = false }) => {
+  const [date, setDate] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [errMsg, setErrMsg] = useState(null);
@@ -60,6 +56,12 @@ const SlotDayView = ({ slot, canEdit = false }) => {
   const [isBusy, setIsBusy] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const authData = useSelector((state) => state.authStore);
+  const { holidays, isLoading: holidaysLoading } = useHolidays(isAdmin);
+  const holiday = holidays.find((item) => item.date === date);
+
+  useEffect(() => {
+    if (date === null && !holidaysLoading) setDate(defaultDate(slot, holidays));
+  }, [date, holidaysLoading, holidays, slot]);
 
   const isAvailableDay =
     date && (slot.available_days || []).includes(dayCode(date));
@@ -140,18 +142,19 @@ const SlotDayView = ({ slot, canEdit = false }) => {
 
       <div className="dashboard__form__wraper">
         <div className="dashboard__form__input" style={{ maxWidth: "260px" }}>
-          <label>Date</label>
-          <input
-            type="date"
+          <label htmlFor="slot-view-date">Date</label>
+          <HolidayDatePicker
+            id="slot-view-date"
             min={slot.start_date}
             max={slot.end_date}
             value={date}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={setDate}
+            holidays={holidays}
           />
         </div>
       </div>
 
-      {canEdit && date && (
+      {canEdit && date && !holiday && (
         <div className="border rounded p-3 mb-3 bg-light">
           <div className="fw-semibold mb-2" style={{ fontSize: "14px" }}>
             Add custom slot (any time, even outside the window)
@@ -197,13 +200,15 @@ const SlotDayView = ({ slot, canEdit = false }) => {
         </div>
       )}
 
-      {isLoading ? (
+      {isLoading || date === null ? (
         <Loading />
       ) : errMsg ? (
         <div className="text-danger text-center py-3">{errMsg}</div>
       ) : !date ? null : sessions.length === 0 ? (
         <div className="text-muted text-center py-3">
-          {isAvailableDay
+          {holiday
+            ? `Holiday: ${holiday.name}. No slots on this day.`
+            : isAvailableDay
             ? "No slots on this day."
             : `available day (${availableDays}).`}
         </div>

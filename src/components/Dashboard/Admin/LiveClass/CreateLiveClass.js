@@ -110,6 +110,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
   const [showSessions, setShowSessions] = useState(false);
   const sessionOpenedFor = useRef("");
   const [createCheck, setCreateCheck] = useState(null);
+  const [customSlots, setCustomSlots] = useState([]);
   const [editLoaded, setEditLoaded] = useState(!editId);
   const authData = useSelector((state) => state.authStore);
 
@@ -165,6 +166,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
   const isPublicCounselling =
     createLiveClassData.liveclasstype === 5 && createLiveClassData.is_public;
   const batchOptional = isMasterOrDemo || isPublicCounselling;
+  const canBePublic = isMasterOrDemo || createLiveClassData.liveclasstype === 5;
 
   const hasRegistrationLimit =
     createLiveClassData.liveclasstype >= 2 &&
@@ -251,15 +253,18 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
     ? selectedBatch.weekdays.join("/")
     : "Every day";
 
-  // popup groups, one per tutor / faculty slot
   const sessionGroups = [];
   sessionList.forEach((item) => {
     let group = sessionGroups.find((g) => g.slot_id === item.slot_id);
     if (!group) {
-      group = { ...item, sessions: [] };
+      group = { ...item, sessions: [], customSlots: [] };
       sessionGroups.push(group);
     }
-    group.sessions.push(item);
+    if (item.custom_slot_id) {
+      group.customSlots.push(item);
+    } else {
+      group.sessions.push(item);
+    }
   });
 
   const sessionText = (item) =>
@@ -300,9 +305,9 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
     (createCheck.summary.start_time < batchTime.slice(0, 5) ||
       createCheck.summary.end_time > batchTime.slice(6));
 
-  // clear selected session
   const clearSession = () => {
     dispatchCreateLiveClass({ type: "session", value: null });
+    setCustomSlots([]);
   };
 
   // clear session when date changes
@@ -330,9 +335,16 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
     dispatchCreateLiveClass({ type: field, value: `${date}T${time}` });
   };
 
-  // set start / end time from session
   const selectSession = (selected) => {
-    setShowSessions(false);
+    if (session?.id === selected.id) {
+      clearSession();
+      return;
+    }
+    const group = sessionGroups.find((item) => item.slot_id === selected.slot_id);
+    if (!group?.customSlots.length) {
+      setShowSessions(false);
+    }
+    setCustomSlots(customSlots.filter((item) => item.slot_id === selected.slot_id));
     dispatchCreateLiveClass({ type: "session", value: selected });
     dispatchCreateLiveClass({
       type: "start_time",
@@ -344,8 +356,23 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
     });
   };
 
+  const toggleCustomSlot = (selected) => {
+    if (customSlots.some((item) => item.id === selected.id)) {
+      setCustomSlots(customSlots.filter((item) => item.id !== selected.id));
+      return;
+    }
+    if (session && session.slot_id !== selected.slot_id) {
+      dispatchCreateLiveClass({ type: "session", value: null });
+    }
+    const others = customSlots.filter(
+      (item) => item.slot_id === selected.slot_id && item.date !== selected.date
+    );
+    setCustomSlots([...others, selected]);
+  };
+
   const resetReducerForm = () => {
     dispatchCreateLiveClass({ type: "reset" });
+    setCustomSlots([]);
   };
 
   const setFormError = (errMsg) => {
@@ -448,6 +475,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
       },
       tutor: createLiveClassData.session?.tutor_id,
       slot: createLiveClassData.session?.slot_id,
+      custom_slots: customSlots.map((item) => item.custom_slot_id),
     };
 
     try {
@@ -600,7 +628,11 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
                   onChange={(val) => {
                     dispatchCreateLiveClass({
                       type: "reset",
-                      payload: { ...initialLiveClassData, liveclasstype: val },
+                      payload: {
+                        ...initialLiveClassData,
+                        liveclasstype: val,
+                        is_public: val === 8 || val === 9,
+                      },
                     });
                     setAttachmentDoc(false);
                     setFormStatus(initialSubmit);
@@ -844,6 +876,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
                   <input
                     type="checkbox"
                     checked={createLiveClassData.is_public}
+                    disabled={!canBePublic}
                     onChange={(e) => {
                       dispatchCreateLiveClass({
                         type: "is_public",
@@ -1005,6 +1038,8 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
         sessionLoading={sessionLoading}
         session={session}
         onSelect={selectSession}
+        customSlots={customSlots}
+        onToggleCustomSlot={toggleCustomSlot}
       />
     </>
   );
