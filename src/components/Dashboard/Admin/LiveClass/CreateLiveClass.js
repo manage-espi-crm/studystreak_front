@@ -706,7 +706,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
                       });
                       clearSession();
                     }}
-                    url="/courselistforpackage_v1/"
+                    url="/coursenamelistview/"
                     objKey={["Course_Title"]}
                     isSearch={true}
                     withBlankOption={true}

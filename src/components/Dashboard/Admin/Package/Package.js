@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import DASideBar from "../DASideBar/DASideBar";
 import CreatePackage from "./CreatePackage";
 import ViewPackages from "./ViewPackages";
@@ -8,14 +8,26 @@ const tabs = [{ name: "View Package" }, { name: "Create Package" }];
 
 const Package = () => {
   const [activeTab, setActiveTab] = useState("View Package");
+  const [editId, setEditId] = useState(null);
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
+    if (tab !== "Edit Package") setEditId(null);
   };
+
+  const openEdit = (id) => {
+    setEditId(id);
+    setActiveTab("Edit Package");
+  };
+
+  const closeEdit = useCallback(() => {
+    setEditId(null);
+    setActiveTab("View Package");
+  }, []);
 
   return (
     <div className="body__wrapper">
-      <div className="main_wrapper overflow-hidden">
+      <div className="main_wrapper" style={{ overflowX: "clip" }}>
         <div className="dashboardarea sp_bottom_100">
           <div className="dashboard">
             <div className="container-fluid full__width__padding">
@@ -28,7 +40,7 @@ const Package = () => {
                     </div>
                     <div className="row">
                       <Tab
-                        tabs={tabs}
+                        tabs={editId ? [...tabs, { name: "Edit Package" }] : tabs}
                         activeTab={activeTab}
                         handleTabChange={handleTabChange}
                       />
@@ -39,7 +51,9 @@ const Package = () => {
                           }`}
                         >
                           <div className="row">
-                            <CreatePackage setMainTab={setActiveTab} />
+                            {activeTab === "Create Package" && (
+                              <CreatePackage setMainTab={setActiveTab} />
+                            )}
                           </div>
                         </div>
                         <div
@@ -51,9 +65,25 @@ const Package = () => {
                             <ViewPackages
                               key={activeTab}
                               activeTab={activeTab}
+                              onEdit={openEdit}
                             />
                           </div>
                         </div>
+                        {editId && (
+                          <div
+                            className={`tab-pane fade ${
+                              activeTab === "Edit Package" ? "show active" : ""
+                            }`}
+                          >
+                            <div className="row">
+                              <CreatePackage
+                                key={editId}
+                                editId={editId}
+                                onDone={closeEdit}
+                              />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

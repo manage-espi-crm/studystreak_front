@@ -4,6 +4,7 @@ import Table from "../../../UI/Table";
 import Loading from "../../../UI/Loading";
 import ajaxCall from "../../../../helpers/ajaxCall";
 import SingleSelection from "../../../UI/SingleSelect";
+import { Pencil } from "lucide-react";
 
 const columns = [
   {
@@ -23,6 +24,8 @@ const columns = [
     headerName: "Course",
     field: "select_course.Course_Title",
     filter: true,
+    valueFormatter: ({ data }) =>
+      `${data.select_course?.Course_Title} (${data.select_course?.course_delivery})`,
   },
   {
     headerName: "Additional Courses",
@@ -34,6 +37,12 @@ const columns = [
       "-",
   },
   { headerName: "Validity", field: "duration" },
+  {
+    headerName: "Tutor / Faculty",
+    field: "tutor",
+    filter: true,
+    valueFormatter: ({ value }) => value || "-",
+  },
   {
     headerName: "Total Full Length Test",
     field: "full_length_test_count",
@@ -91,7 +100,7 @@ const columns = [
   },
 ];
 
-const ViewPackages = ({ activeTab }) => {
+const ViewPackages = ({ activeTab, onEdit }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [packageList, setPackageList] = useState([]);
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -138,6 +147,38 @@ const ViewPackages = ({ activeTab }) => {
     }
   }, [authData?.accessToken, activeTab, categoryFilter]);
 
+  const columnsWithAction = [
+    ...columns,
+    {
+      headerName: "Action",
+      field: "id",
+      width: 100,
+      sortable: false,
+      cellRenderer: ({ data }) => (
+        <div className="d-flex align-items-center h-100">
+          <button
+            type="button"
+            title="Edit package"
+            aria-label="Edit package"
+            onClick={() => onEdit(data.id)}
+            className="d-inline-flex align-items-center justify-content-center"
+            style={{
+              color: "#2e7d32",
+              background: "#e8f5e9",
+              width: "32px",
+              height: "32px",
+              border: "none",
+              borderRadius: "8px",
+              padding: 0,
+            }}
+          >
+            <Pencil size={16} />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
   return (
     <>
       <div className="row">
@@ -160,7 +201,7 @@ const ViewPackages = ({ activeTab }) => {
       {isLoading ? (
         <Loading />
       ) : packageList.length > 0 ? (
-        <Table rowData={packageList} columnDefs={columns} />
+        <Table rowData={packageList} columnDefs={columnsWithAction} />
       ) : (
         <h5 className="text-center text-danger">No Packages Available !!</h5>
       )}

@@ -1,4 +1,4 @@
-import React, { useReducer, useState } from "react";
+import React, { useEffect, useReducer, useState } from "react";
 import { toast } from "react-toastify";
 import { useSelector } from "react-redux";
 import { Spinner } from "react-bootstrap";
@@ -11,6 +11,7 @@ const initialPackageData = {
   package_name: "",
   package_price: "",
   duration: 0,
+  tutor: "",
   category: "",
   select_course: "",
   selected_tcy_course: "",
@@ -56,14 +57,14 @@ const courseListUrl = (category, isAdditionalFree) => {
     is_additional_free_course: isAdditionalFree,
   });
   if (category) params.append("category", category);
-  return `/courselistforpackage_v1/?${params.toString()}`;
+  return `/coursenamelistview/?${params.toString()}`;
 };
 
 const initialSubmit = { isError: false, errMsg: null, isSubmitting: false };
 
 const reducerCreatePackage = (state, action) => {
   if (action.type === "reset") {
-    return initialPackageData;
+    return action.payload || initialPackageData;
   }
   // Count fields: whole number, 0 or more; empty allowed while typing
   if (action.type.endsWith("_count") && action.value !== "") {
@@ -96,13 +97,29 @@ const FEATURE_COUNTS = [
   ["counselling", "counselling_count", "Counselling"],
 ];
 
-const validateForm = (createPackageData, setFormError, tcyCourseList) => {
+const validateForm = (createPackageData, setFormError, tcyCourseList, isTaughtCourse) => {
   if (!createPackageData.select_course) {
     setFormError("Course is Required");
     return false;
   }
   if (tcyCourseList.length && !createPackageData.selected_tcy_course) {
     setFormError("Please select a TCY course for this package.");
+    return false;
+  }
+  if (!createPackageData.package_name.trim()) {
+    setFormError("Package Name is Required");
+    return false;
+  }
+  if (!String(createPackageData.package_price).trim()) {
+    setFormError("Package Price is Required");
+    return false;
+  }
+  if (!(Number(createPackageData.duration) > 0)) {
+    setFormError("Validity is Required");
+    return false;
+  }
+  if (isTaughtCourse && !createPackageData.tutor) {
+    setFormError("Select a Tutor / Faculty");
     return false;
   }
   if (
@@ -148,7 +165,7 @@ const validateForm = (createPackageData, setFormError, tcyCourseList) => {
   return true;
 };
 
-const CreatePackage = ({ setMainTab }) => {
+const CreatePackage = ({ setMainTab, editId, onDone }) => {
   const [createPackageData, dispatchCreatePackage] = useReducer(
     reducerCreatePackage,
     initialPackageData
@@ -158,7 +175,46 @@ const CreatePackage = ({ setMainTab }) => {
   // Course options, used to find the selected course's category
   const [courseList, setCourseList] = useState([]);
   const [tcyCourseList, setTcyCourseList] = useState([]);
+  const [editLoaded, setEditLoaded] = useState(!editId);
+  const [tutorLocked, setTutorLocked] = useState(false);
+  const [courseLocked, setCourseLocked] = useState(false);
   const authData = useSelector((state) => state.authStore);
+
+  useEffect(() => {
+    if (!editId) return;
+    (async () => {
+      const response = await ajaxCall(
+        `/packageupdateview/${editId}/`,
+        {
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${authData?.accessToken}`,
+          },
+          method: "GET",
+        },
+        8000
+      );
+      if (response.status === 200) {
+        const item = response.data;
+        const packageData = { ...initialPackageData };
+        Object.keys(initialPackageData).forEach((key) => {
+          if (item[key] !== undefined && item[key] !== null) {
+            packageData[key] = item[key];
+          }
+        });
+        packageData.additional_courses = [];
+        packageData.additional_coursesId = item.additional_courses;
+        dispatchCreatePackage({ type: "reset", payload: packageData });
+        setTutorLocked(item.tutor_locked);
+        setCourseLocked(item.course_locked);
+        setEditLoaded(true);
+      } else {
+        toast.error("Package could not be loaded");
+        onDone();
+      }
+    })();
+  }, [editId, authData?.accessToken, onDone]);
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
@@ -174,6 +230,10 @@ const CreatePackage = ({ setMainTab }) => {
     setFormStatus({ isError: true, errMsg, isSubmitting: false });
   };
 
+  const isTaughtCourse =
+    courseList.find((course) => course.id === createPackageData.select_course)
+      ?.course_delivery === "TAUGHT";
+
   const addedAdditionalCourses = (val) => {
     dispatchCreatePackage({ type: "additional_courses", value: val });
     dispatchCreatePackage({
@@ -184,7 +244,7 @@ const CreatePackage = ({ setMainTab }) => {
 
   const createPackage = async (e) => {
     e.preventDefault();
-    if (!validateForm(createPackageData, setFormError, tcyCourseList)) return;
+    if (!validateForm(createPackageData, setFormError, tcyCourseList, isTaughtCourse)) return;
     setFormStatus({ isError: false, errMsg: null, isSubmitting: true });
     const {
       category,
@@ -200,19 +260,22 @@ const CreatePackage = ({ setMainTab }) => {
     });
     try {
       const response = await ajaxCall(
-        "/packagecreateview/",
+        editId ? `/packageupdateview/${editId}/` : "/packagecreateview/",
         {
           headers: {
             Accept: "application/json",
             "Content-Type": "application/json",
             Authorization: `Bearer ${authData?.accessToken}`,
           },
-          method: "POST",
+          method: editId ? "PATCH" : "POST",
           body: JSON.stringify(packagePayload),
         },
         8000
       );
-      if (response.status === 201) {
+      if (editId && response.status === 200) {
+        toast.success("Package Updated Successfully");
+        onDone();
+      } else if (response.status === 201) {
         resetReducerForm();
         setMainTab("View Package");
         toast.success("Package Created Successfully");
@@ -236,6 +299,10 @@ const CreatePackage = ({ setMainTab }) => {
     }
   };
 
+  if (!editLoaded) {
+    return <Spinner animation="border" style={{ color: "#01579b" }} />;
+  }
+
   return (
     <div>
       <Tab
@@ -254,7 +321,10 @@ const CreatePackage = ({ setMainTab }) => {
               <div className="dashboard__select__heading">
                 <span>Category</span>
               </div>
-              <div className="dashboard__selector">
+              <div
+                className="dashboard__selector"
+                style={courseLocked ? { opacity: 0.5, cursor: "not-allowed" } : undefined}
+              >
                 <SingleSelection
                   value={createPackageData?.category}
                   onChange={(val) => {
@@ -281,6 +351,7 @@ const CreatePackage = ({ setMainTab }) => {
                   url="/categoryview/"
                   objKey={["name"]}
                   withBlankOption={true}
+                  disabled={courseLocked}
                 />
               </div>
             </div>
@@ -288,7 +359,10 @@ const CreatePackage = ({ setMainTab }) => {
               <div className="dashboard__select__heading">
                 <span>Course <span className="text-danger" style={{ display: "inline" }}>*</span></span>
               </div>
-              <div className="dashboard__selector">
+              <div
+                className="dashboard__selector"
+                style={courseLocked ? { opacity: 0.5, cursor: "not-allowed" } : undefined}
+              >
                 {/* key: new list per category, "Loading" shown until it arrives */}
                 <SingleSelection
                   key={createPackageData.category}
@@ -300,8 +374,12 @@ const CreatePackage = ({ setMainTab }) => {
                     });
                     dispatchCreatePackage({ type: "selected_tcy_course", value: "" });
                     setTcyCourseList([]);
+                    const selectedCourse = courseList.find((c) => c.id === val);
+                    if (selectedCourse?.course_delivery !== "TAUGHT") {
+                      dispatchCreatePackage({ type: "tutor", value: "" });
+                    }
                     // Category set to the selected course's category; additional courses cleared when it changes
-                    const courseCategory = courseList.find((c) => c.id === val)?.Category;
+                    const courseCategory = selectedCourse?.Category;
                     if (courseCategory && courseCategory !== createPackageData.category) {
                       dispatchCreatePackage({ type: "category", value: courseCategory });
                       dispatchCreatePackage({ type: "additional_courses", value: [] });
@@ -311,13 +389,15 @@ const CreatePackage = ({ setMainTab }) => {
                   isSearch={true}
                   url={courseListUrl(createPackageData.category, false)}
                   objKey={["Course_Title"]}
+                  optionLabel={(course) => `${course.Course_Title} (${course.course_delivery})`}
                   onDataLoaded={setCourseList}
+                  disabled={courseLocked}
                 />
               </div>
             </div>
             <div className="col-xl-6 col-lg-6 col-md-6 col-12 mb-4">
               <div className="dashboard__select__heading">
-                <span>TCY Course</span>
+                <span>TCY Course {tcyCourseList.length > 0 && <span className="text-danger" style={{ display: "inline" }}>*</span>}</span>
               </div>
               <div
                 className="dashboard__selector"
@@ -346,7 +426,7 @@ const CreatePackage = ({ setMainTab }) => {
             <div className="col-xl-6 col-lg-6 col-md-6 col-12">
               <div className="dashboard__form__wraper">
                 <div className="dashboard__form__input">
-                  <label>Package Name</label>
+                  <label>Package Name <span className="text-danger" style={{ display: "inline" }}>*</span></label>
                   <input
                     type="text"
                     placeholder="Package Name"
@@ -364,7 +444,7 @@ const CreatePackage = ({ setMainTab }) => {
             <div className="col-xl-6 col-lg-6 col-md-6 col-12">
               <div className="dashboard__form__wraper">
                 <div className="dashboard__form__input">
-                  <label>Package Price</label>
+                  <label>Package Price <span className="text-danger" style={{ display: "inline" }}>*</span></label>
                   <input
                     type="text"
                     placeholder="Package Price"
@@ -382,7 +462,7 @@ const CreatePackage = ({ setMainTab }) => {
             <div className="col-xl-6 col-lg-6 col-md-6 col-12">
               <div className="dashboard__form__wraper">
                 <div className="dashboard__form__input">
-                  <label>Validity</label>
+                  <label>Validity <span className="text-danger" style={{ display: "inline" }}>*</span></label>
                   <input
                     type="number"
                     placeholder="In Months"
@@ -399,6 +479,27 @@ const CreatePackage = ({ setMainTab }) => {
             </div>
             <div className="col-xl-6 col-lg-6 col-md-6 col-12 mb-4">
               <div className="dashboard__select__heading">
+                <span>Tutor / Faculty {isTaughtCourse && <span className="text-danger" style={{ display: "inline" }}>*</span>}</span>
+              </div>
+              <div
+                className="dashboard__selector"
+                style={tutorLocked || !isTaughtCourse ? { opacity: 0.5, cursor: "not-allowed" } : undefined}
+              >
+                <SingleSelection
+                  value={createPackageData.tutor}
+                  onChange={(val) => {
+                    dispatchCreatePackage({ type: "tutor", value: val });
+                  }}
+                  isSearch={true}
+                  url="/tutorfacultynamelistview/"
+                  objKey={["name"]}
+                  optionLabel={(user) => `${user.name} (${user.role})`}
+                  disabled={tutorLocked || !isTaughtCourse}
+                />
+              </div>
+            </div>
+            <div className="col-xl-6 col-lg-6 col-md-6 col-12 mb-4">
+              <div className="dashboard__select__heading">
                 <span>Additional Courses</span>
               </div>
               <div className="dashboard__selector">
@@ -411,6 +512,10 @@ const CreatePackage = ({ setMainTab }) => {
                   url={courseListUrl(createPackageData.category, true)}
                   name="Course_Title"
                   objKey={["Course_Title"]}
+                  isEdit={!!editId}
+                  isEditLoading={editLoaded}
+                  idVals={createPackageData.additional_coursesId}
+                  onEditchange={addedAdditionalCourses}
                 />
               </div>
             </div>
@@ -971,7 +1076,7 @@ const CreatePackage = ({ setMainTab }) => {
                 onClick={createPackage}
                 disabled={formStatus.isSubmitting}
               >
-                Create Package
+                {editId ? "Update Package" : "Create Package"}
               </button>
             )}
           </div>

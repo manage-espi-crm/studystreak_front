@@ -37,6 +37,7 @@ const SingleSelection = (props) => {
         if (index !== 0) name += " - ";
         name += option[key] ? option[key] : "NA";
       });
+      if (props.optionLabel) name = props.optionLabel(option);
       if (props.needSlug) {
         return { value: option.slug, name };
       }
