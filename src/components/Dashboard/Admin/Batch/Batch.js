@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import DASideBar from "../DASideBar/DASideBar";
 import CreateBatch from "./CreateBatch";
 import ViewBatches from "./ViewBatches";
@@ -8,10 +8,22 @@ const tabs = [{ name: "View Batch" }, { name: "Create Batch" }];
 
 const Batch = () => {
   const [activeTab, setActiveTab] = useState("View Batch");
+  const [editId, setEditId] = useState(null);
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
+    if (tab !== "Edit Batch") setEditId(null);
   };
+
+  const openEdit = (id) => {
+    setEditId(id);
+    setActiveTab("Edit Batch");
+  };
+
+  const closeEdit = useCallback(() => {
+    setEditId(null);
+    setActiveTab("View Batch");
+  }, []);
 
   return (
     <div className="body__wrapper">
@@ -28,7 +40,7 @@ const Batch = () => {
                     </div>
                     <div className="row">
                       <Tab
-                        tabs={tabs}
+                        tabs={editId ? [...tabs, { name: "Edit Batch" }] : tabs}
                         activeTab={activeTab}
                         handleTabChange={handleTabChange}
                       />
@@ -51,9 +63,25 @@ const Batch = () => {
                             <ViewBatches
                               key={activeTab}
                               activeTab={activeTab}
+                              onEdit={openEdit}
                             />
                           </div>
                         </div>
+                        {editId && (
+                          <div
+                            className={`tab-pane fade ${
+                              activeTab === "Edit Batch" ? "show active" : ""
+                            }`}
+                          >
+                            <div className="row">
+                              <CreateBatch
+                                key={editId}
+                                editId={editId}
+                                onDone={closeEdit}
+                              />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

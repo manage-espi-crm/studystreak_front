@@ -668,7 +668,7 @@ const CreateLiveClass = ({ setActiveTab, editId, onDone }) => {
                       clearSession();
                     }}
                     onDataLoaded={setBatchList}
-                    url="/batchview_v1/"
+                    url="/batchnamelistview/"
                     objKey={["batch_name"]}
                     isSearch={true}
                     withBlankOption={true}

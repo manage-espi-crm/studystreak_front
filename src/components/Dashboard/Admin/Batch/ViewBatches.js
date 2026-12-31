@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
+import { toast } from "react-toastify";
 import Table from "../../../UI/Table";
 import Loading from "../../../UI/Loading";
 import ajaxCall from "../../../../helpers/ajaxCall";
+import { Pencil, RotateCw } from "lucide-react";
 
 const WEEKDAY_LABELS = {
   MON: "Mon",
@@ -12,6 +14,12 @@ const WEEKDAY_LABELS = {
   FRI: "Fri",
   SAT: "Sat",
   SUN: "Sun",
+};
+
+const LIVE_CLASS_STATUS = {
+  CREATED: { label: "Created", className: "text-success" },
+  PENDING: { label: "Pending", className: "text-warning" },
+  FAILED: { label: "Failed", className: "text-danger" },
 };
 
 const columns = [
@@ -65,9 +73,11 @@ const columns = [
   },
 ];
 
-const ViewBatches = ({ activeTab }) => {
+const ViewBatches = ({ activeTab, onEdit }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [batchList, setBatchList] = useState([]);
+  const [retryCount, setRetryCount] = useState(0);
+  const [retryingId, setRetryingId] = useState(null);
   const authData = useSelector((state) => state.authStore);
 
   useEffect(() => {
@@ -101,7 +111,103 @@ const ViewBatches = ({ activeTab }) => {
       }
     };
     fetchBatches();
-  }, [activeTab, authData?.accessToken]);
+  }, [activeTab, authData?.accessToken, retryCount]);
+
+  const retryLiveClass = async (batchId) => {
+    setRetryingId(batchId);
+    const response = await ajaxCall(
+      `/batch-live-class-retry/${batchId}/`,
+      {
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authData?.accessToken}`,
+        },
+        method: "POST",
+      },
+      8000
+    );
+    setRetryingId(null);
+    if (response?.status === 200) {
+      toast.success(response.data.detail);
+    } else if (response?.status === 400) {
+      toast.error(response.data.detail);
+    }
+    setRetryCount((count) => count + 1);
+  };
+
+  const columnsWithAction = [
+    ...columns,
+    {
+      headerName: "Live Class Status",
+      field: "live_class_status",
+      width: 180,
+      cellRenderer: ({ data }) => {
+        const status = LIVE_CLASS_STATUS[data?.live_class_status];
+        if (!status) return "-";
+        return (
+          <div className="d-flex gap-2 align-items-center h-100">
+            <span className={status.className} title={data.live_class_error || ""}>
+              {status.label}
+            </span>
+            {data.live_class_status === "FAILED" && (
+              <button
+                type="button"
+                title="Create live classes again"
+                disabled={retryingId !== null}
+                onClick={() => retryLiveClass(data.id)}
+                className="d-inline-flex align-items-center gap-1"
+                style={{
+                  color: "#fff",
+                  background: "#01579b",
+                  border: "none",
+                  borderRadius: "8px",
+                  padding: "4px 10px",
+                  lineHeight: 1.4,
+                }}
+              >
+                <RotateCw size={14} />
+                {retryingId === data.id ? "Retrying..." : "Retry"}
+              </button>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      headerName: "Action",
+      field: "id",
+      width: 100,
+      sortable: false,
+      cellRenderer: ({ data }) => {
+        const isPending = data.live_class_status === "PENDING";
+        return (
+          <div className="d-flex align-items-center h-100">
+            <button
+              type="button"
+              title={isPending ? "Live classes are being created" : "Edit batch"}
+              aria-label="Edit batch"
+              disabled={isPending}
+              onClick={() => onEdit(data.id)}
+              className="d-inline-flex align-items-center justify-content-center"
+              style={{
+                color: "#2e7d32",
+                background: "#e8f5e9",
+                width: "32px",
+                height: "32px",
+                border: "none",
+                borderRadius: "8px",
+                padding: 0,
+                opacity: isPending ? 0.5 : 1,
+              }}
+            >
+              <Pencil size={16} />
+            </button>
+          </div>
+        );
+      },
+    },
+  ];
 
   if (isLoading) {
     return <Loading />;
@@ -111,7 +217,7 @@ const ViewBatches = ({ activeTab }) => {
     return <h5 className="text-center text-danger">No Batches Available !!</h5>;
   }
 
-  return <Table rowData={batchList} columnDefs={columns} />;
+  return <Table rowData={batchList} columnDefs={columnsWithAction} />;
 };
 
 export default ViewBatches;
