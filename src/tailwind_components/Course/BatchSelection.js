@@ -24,7 +24,7 @@ const getScheduleOptions = (batch) => {
       expired: moment(batch.batch_enddate).isBefore(moment(), "day"),
     });
   }
-  if (batch.number_of_days) {
+  if (options.length === 0 && batch.number_of_days) {
     options.push({ type: "SESSIONS", expired: false });
   }
   if (options.length === 0) {
@@ -108,7 +108,7 @@ const BatchSelection = ({
               <X className="w-6 h-6 text-gray-600" />
             </button>
           </div>
-          <div className="mt-4">
+          <div className="mt-4 max-h-[60vh] overflow-y-auto">
             {batches.length > 0 ? (
               <div className="space-y-4">
                 {batches.map((batch) => {
@@ -208,6 +208,15 @@ const BatchSelection = ({
                               )}
                             </span>
                           </label>
+                          {option.type === "DATES" && batch.number_of_days && (
+                            <div className="flex items-center gap-3">
+                              <span className="w-5 h-5 shrink-0" />
+                              <span className="text-gray-600 flex items-center gap-2">
+                                <strong>Sessions:</strong>
+                                {`${batch.number_of_days} Classes`}
+                              </span>
+                            </div>
+                          )}
                           {batch.weekdays?.length > 0 && (
                             <div className="flex items-center gap-3">
                               <span className="w-5 h-5 shrink-0" />
