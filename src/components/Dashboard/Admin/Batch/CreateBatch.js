@@ -132,6 +132,7 @@ const CreateBatch = ({ setActiveTab, editId, onDone }) => {
   const [batchCheck, setBatchCheck] = useState(null);
   const [editLoaded, setEditLoaded] = useState(!editId);
   const [packageLocked, setPackageLocked] = useState(false);
+  const [savedBatchData, setSavedBatchData] = useState(null);
   const latestCheckNumber = useRef(0);
 
   useEffect(() => {
@@ -165,7 +166,13 @@ const CreateBatch = ({ setActiveTab, editId, onDone }) => {
         number_of_days: "",
         weekdays: item.weekdays || [],
       };
+      const classCreated = item.class_created && !item.class_failed;
+      if (classCreated) {
+        editData.number_of_days = item.number_of_days || "";
+        setSavedBatchData(editData);
+      }
       const canCheck =
+        !classCreated &&
         editData.add_package &&
         editData.batch_startdate &&
         editData.batch_enddate &&
@@ -197,12 +204,30 @@ const CreateBatch = ({ setActiveTab, editId, onDone }) => {
     lastEndDate = getLastEndDate(batchData.batch_startdate, packageDuration);
   }
 
+  const isScheduleChanged = (newBatchData) => {
+    if (!savedBatchData) return true;
+    const savedDays = [...savedBatchData.weekdays].sort().join();
+    const selectedDays = [...newBatchData.weekdays].sort().join();
+    return (
+      savedDays !== selectedDays ||
+      savedBatchData.batch_startdate !== newBatchData.batch_startdate ||
+      savedBatchData.batch_enddate !== newBatchData.batch_enddate ||
+      savedBatchData.batch_start_timing !== newBatchData.batch_start_timing ||
+      savedBatchData.batch_end_timing !== newBatchData.batch_end_timing
+    );
+  };
+
   const refreshSessions = async (newBatchData, sessionBased) => {
     setFormStatus(initialSubmit);
     setCheckError("");
     setIsChecking(false);
     latestCheckNumber.current += 1;
     const checkNumber = latestCheckNumber.current;
+    if (!sessionBased && !isScheduleChanged(newBatchData)) {
+      setAccountError("");
+      dispatchBatch({ type: "number_of_days", value: savedBatchData.number_of_days });
+      return;
+    }
     const hasCheckFields =
       newBatchData.add_package &&
       newBatchData.batch_startdate &&
@@ -280,6 +305,11 @@ const CreateBatch = ({ setActiveTab, editId, onDone }) => {
     if (!validateForm(batchData, setFormError)) return;
     if (!Number(batchData.number_of_days)) {
       setFormError("Number of Sessions is Required");
+      return;
+    }
+    const sessionsChanged = Number(batchData.number_of_days) !== Number(savedBatchData?.number_of_days);
+    if (!isScheduleChanged(batchData) && !sessionsChanged) {
+      saveBatch();
       return;
     }
     setFormStatus({ isError: false, errMsg: null, isSubmitting: true });

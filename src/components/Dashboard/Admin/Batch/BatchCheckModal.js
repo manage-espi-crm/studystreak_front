@@ -33,9 +33,7 @@ const BatchCheckModal = ({ batchCheck, days, startTime, endTime, isSaving, isEdi
   if (batchCheck?.passed_sessions > 0) {
     totalClasses = `${totalClasses} (${batchCheck.passed_sessions} already passed)`;
   }
-  const existingClassDates = batchCheck?.existing_class_dates || [];
   const hasNotes =
-    existingClassDates.length > 0 ||
     batchCheck?.not_available_dates.length > 0 ||
     batchCheck?.outside_working_days.length > 0 ||
     batchCheck?.outside_working_hours;
@@ -114,7 +112,7 @@ const BatchCheckModal = ({ batchCheck, days, startTime, endTime, isSaving, isEdi
               label="Total Classes"
               value={totalClasses}
             />
-            {(batchCheck.passed_sessions > 0 || existingClassDates.length > 0) && (
+            {batchCheck.passed_sessions > 0 && (
               <DetailTile
                 icon={<CalendarCheck size={18} />}
                 label="Scheduled Classes"
@@ -138,12 +136,6 @@ const BatchCheckModal = ({ batchCheck, days, startTime, endTime, isSaving, isEdi
           {hasNotes && (
             <div className="alert alert-info py-2 mt-3 mb-0">
               <ul className="mb-0 ps-3">
-                {existingClassDates.length > 0 && (
-                  <li style={noteStyle}>
-                    No new class will be scheduled on <strong>{existingClassDates.join(", ")}</strong>, as the batch
-                    already has a class on these dates.
-                  </li>
-                )}
                 {batchCheck.not_available_dates.length > 0 && (
                   <li style={noteStyle}>
                     No class will be scheduled on <strong>{batchCheck.not_available_dates.join(", ")}</strong>, as{" "}
