@@ -16,10 +16,14 @@ const WEEKDAY_LABELS = {
   SUN: "Sun",
 };
 
+const LIVE_CLASS_SUCCESS = 1;
+const LIVE_CLASS_FAILED = 0;
+const LIVE_CLASS_PENDING = -1;
+
 const LIVE_CLASS_STATUS = {
-  CREATED: { label: "Created", className: "text-success" },
-  PENDING: { label: "Pending", className: "text-warning" },
-  FAILED: { label: "Failed", className: "text-danger" },
+  [LIVE_CLASS_SUCCESS]: { label: "Success", className: "text-success" },
+  [LIVE_CLASS_FAILED]: { label: "Failed", className: "text-danger" },
+  [LIVE_CLASS_PENDING]: { label: "Pending", className: "text-warning" },
 };
 
 const columns = [
@@ -150,7 +154,7 @@ const ViewBatches = ({ activeTab, onEdit }) => {
             <span className={status.className} title={data.live_class_error || ""}>
               {status.label}
             </span>
-            {data.live_class_status === "FAILED" && (
+            {data.live_class_status === LIVE_CLASS_FAILED && (
               <button
                 type="button"
                 title="Create live classes again"
@@ -180,7 +184,7 @@ const ViewBatches = ({ activeTab, onEdit }) => {
       width: 100,
       sortable: false,
       cellRenderer: ({ data }) => {
-        const isPending = data.live_class_status === "PENDING";
+        const isPending = data.live_class_status === LIVE_CLASS_PENDING;
         return (
           <div className="d-flex align-items-center h-100">
             <button
